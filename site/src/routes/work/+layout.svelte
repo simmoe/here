@@ -35,7 +35,7 @@
 		{/if}
 	</div>
 {:else}
-	<div class="work-shell">
+	<div class="work-shell" class:compact={path.startsWith('/work/vidensbank')}>
 		<aside class="rail">
 			<div class="rail-brand">
 				<a href="/work">Arbejde</a>
@@ -44,6 +44,7 @@
 				<ul class="classes">
 					<li><a href="/work/dag" class:active={path === '/work/dag'}>I dag</a></li>
 					<li><a href="/work/skills" class:active={path === '/work/skills'}>Skills</a></li>
+					<li><a href="/work/vidensbank" class:active={path.startsWith('/work/vidensbank')}>Vidensbank</a></li>
 				</ul>
 				{#each workData.classesByYear() as year}
 					<p class="section-label">{year.label}</p>

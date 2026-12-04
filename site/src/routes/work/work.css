@@ -876,3 +876,94 @@
 		padding-top: 0;
 	}
 }
+
+/* Vidensbank */
+.vb {
+	max-width: 46rem;
+}
+
+.vb-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.vb-head h2,
+.vb-head h3 {
+	margin: 0;
+}
+
+.vb-toc {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.1rem;
+	margin: 1.5rem 0 0.5rem;
+	font-size: 14px;
+}
+
+.vb-toc a {
+	color: #555;
+	text-decoration: none;
+}
+
+.vb-section {
+	border-top: 1px solid #ddd;
+	padding: 1.1rem 0 0.4rem;
+	margin-top: 1.1rem;
+	scroll-margin-top: 1rem;
+}
+
+.vb-section .work-form {
+	border-top: 0;
+}
+
+.vb-md {
+	font-size: 16px;
+	line-height: 1.55;
+	overflow-wrap: anywhere;
+}
+
+.vb-md h4,
+.vb-md h5 {
+	margin: 1.2rem 0 0.4rem;
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.vb-md ul,
+.vb-md ol {
+	margin: 0.4rem 0 0.8rem 1.2rem;
+}
+
+.vb-md blockquote {
+	margin: 0.6rem 0;
+	padding-left: 0.8rem;
+	border-left: 2px solid #ddd;
+	color: #444;
+}
+
+.vb .work-form textarea {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.vb-add {
+	margin-top: 1.5rem;
+}
+
+@media (max-width: 800px) {
+	.work-shell.compact .rail nav {
+		display: none;
+	}
+
+	.work-shell.compact .rail-brand a {
+		margin-bottom: 0.75rem;
+	}
+
+	.vb .work-form textarea,
+	.vb .work-form input {
+		font-size: 16px;
+	}
+}
