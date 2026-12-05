@@ -35,7 +35,7 @@
 		{/if}
 	</div>
 {:else}
-	<div class="work-shell" class:compact={path.startsWith('/work/vidensbank')}>
+	<div class="work-shell" class:compact={path.startsWith('/work/vidensbank') || path.startsWith('/work/ideer')}>
 		<aside class="rail">
 			<div class="rail-brand">
 				<a href="/work">Arbejde</a>
@@ -45,6 +45,7 @@
 					<li><a href="/work/dag" class:active={path === '/work/dag'}>I dag</a></li>
 					<li><a href="/work/skills" class:active={path === '/work/skills'}>Skills</a></li>
 					<li><a href="/work/vidensbank" class:active={path.startsWith('/work/vidensbank')}>Vidensbank</a></li>
+					<li><a href="/work/ideer" class:active={path.startsWith('/work/ideer')}>Idéer</a></li>
 				</ul>
 				{#each workData.classesByYear() as year}
 					<p class="section-label">{year.label}</p>
@@ -65,7 +66,7 @@
 				<button type="button" class="link" onclick={() => authState.logout()}>Log ud</button>
 			</div>
 		</aside>
-		<main class="work-main" class:wide={path === '/work/dag'}>
+		<main class="work-main" class:wide={path === '/work/dag' || path === '/work/ideer'}>
 			{@render children()}
 		</main>
 	</div>

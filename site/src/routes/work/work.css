@@ -967,3 +967,206 @@
 		font-size: 16px;
 	}
 }
+
+/* Idékort */
+.idea-filters {
+	display: grid;
+	gap: 0.6rem;
+	margin: 1.25rem 0 0;
+}
+
+.idea-filters input[type='search'] {
+	max-width: 28rem;
+}
+
+.idea-chips,
+.idea-tag-edit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.idea-chips-label {
+	min-width: 5.5rem;
+	color: #9e9e9e;
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.work-main button.chip {
+	padding: 0.2rem 0.65rem;
+	border: 1px solid #d1d1d6;
+	border-radius: 999px;
+	background: #fff;
+	color: #333;
+	font-size: 14px;
+}
+
+.work-main button.chip.on {
+	background: #111;
+	border-color: #111;
+	color: #fff;
+}
+
+.idea-grid {
+	list-style: none;
+	margin: 1.5rem 0 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+	gap: 1rem;
+}
+
+.idea-card {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	height: 100%;
+	border: 1px solid #e0e0e0;
+	border-radius: 12px;
+	overflow: hidden;
+	text-decoration: none;
+	color: inherit;
+}
+
+.idea-card:hover {
+	border-color: #9e9e9e;
+}
+
+.idea-thumb {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	background: #f2f4f6;
+}
+
+.idea-thumb.small {
+	width: 7rem;
+	aspect-ratio: 4 / 3;
+	object-fit: contain;
+}
+
+.idea-card-body {
+	display: grid;
+	align-content: start;
+	gap: 0.45rem;
+	padding: 0.9rem 1rem 1rem;
+}
+
+.idea-card-title {
+	font-size: 17px;
+	font-weight: 400;
+	line-height: 1.3;
+}
+
+.idea-card-summary {
+	color: #5a5a5a;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+.idea-tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.idea-tags-head {
+	margin: 0.9rem 0 0;
+}
+
+.tag {
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	background: #f0f0f0;
+	color: #333;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.tag.plain {
+	background: none;
+	padding: 0.1rem 0.2rem;
+	color: #8e8e93;
+}
+
+.tag.status-idé {
+	background: #fff4d6;
+}
+
+.tag.status-planlagt {
+	background: #dcecf8;
+}
+
+.tag.status-afprøvet {
+	background: #dcf3e2;
+}
+
+.idea-summary {
+	margin: 0.5rem 0 0;
+	color: #444;
+	font-size: 17px;
+	line-height: 1.45;
+}
+
+.idea-tags-head .tlink {
+	margin-left: 0.5rem;
+	font-size: 14px;
+}
+
+.idea-tag-form input {
+	max-width: 12rem;
+}
+
+.idea-tag-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.8rem;
+}
+
+.idea-tag-row select {
+	height: auto;
+	margin: 0;
+	padding: 0.4rem;
+}
+
+.idea-figure {
+	margin: 1rem 0 0;
+}
+
+.idea-figure img {
+	display: block;
+	max-width: 100%;
+	max-height: 75vh;
+	border: 1px solid #eee;
+}
+
+.idea-figure figcaption {
+	margin-top: 0.4rem;
+	color: #5a5a5a;
+	font-size: 14px;
+}
+
+.idea-image-edit {
+	display: grid;
+	grid-template-columns: 7rem minmax(0, 1fr);
+	gap: 0.8rem;
+	align-items: start;
+}
+
+.idea-img-wait {
+	display: block;
+	min-height: 3rem;
+	background: #f2f4f6;
+	color: #9e9e9e;
+	font-size: 13px;
+}
+
+.idea-images .work-main label.file,
+.idea-images label.file {
+	font-size: 15px;
+}
