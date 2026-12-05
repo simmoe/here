@@ -25,5 +25,5 @@
 {#if src}
 	<img {src} {alt} class={className} loading="lazy" />
 {:else}
-	<span class="idea-img-wait {className}">{failed ? 'Billedet kunne ikke hentes' : ''}</span>
+	<span class="w-img-wait {className}">{failed ? 'Billedet kunne ikke hentes' : ''}</span>
 {/if}

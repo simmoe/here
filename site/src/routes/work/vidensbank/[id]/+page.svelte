@@ -4,6 +4,8 @@
 	import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
 	import { BANKS, newSectionId, renderMarkdown, vidensbank, type Section } from '$lib/vidensbank.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
+	import Empty from '$lib/work/Empty.svelte';
 
 	const id = $derived(page.params.id ?? '');
 	const bank = $derived(vidensbank.bank(id));
@@ -75,81 +77,91 @@
 	}
 </script>
 
-<p class="crumb"><a href="/work/vidensbank">Vidensbank</a></p>
+<svelte:head><title>{bank?.title || 'Vidensbank'}</title></svelte:head>
 
-{#if vidensbank.error}
-	<p class="status">{vidensbank.error}</p>
-{:else if !vidensbank.ready}
-	<p class="status">Henter …</p>
-{:else if !bank}
-	<p class="status">Banken findes ikke.</p>
-{:else}
-	<article class="vb">
-		{#if editing === 'intro'}
-			<form class="work-form" onsubmit={saveIntro}>
-				<label>Titel <input bind:value={draftTitle} required /></label>
-				<label>Indledning (markdown) <textarea bind:value={draftBody} rows="6"></textarea></label>
-				<div class="row">
-					<button type="submit" disabled={busy}>Gem</button>
-					<button type="button" class="secondary" onclick={close}>Annuller</button>
-				</div>
-			</form>
-		{:else}
-			<header class="vb-head">
-				<h2>{bank.title || bank.id}</h2>
-				<button type="button" class="secondary" onclick={() => open('intro', bank.title, bank.intro)}>Ret</button>
-			</header>
-			{#if bank.intro}
-				<div class="vb-md">{@html renderMarkdown(bank.intro)}</div>
-			{/if}
-		{/if}
+{#snippet sectionForm(submit: string, rows: number, onremove?: () => void)}
+	<form class="w-editor" onsubmit={saveSection}>
+		<input class="w-field w-field-heading" bind:value={draftTitle} placeholder="Overskrift" aria-label="Overskrift" required={editing === 'new'} />
+		<textarea class="w-area" bind:value={draftBody} {rows} placeholder="Tekst i markdown" aria-label="Tekst (markdown)"></textarea>
+		<div class="w-actions">
+			<button type="submit" class="w-btn primary" disabled={busy}>{submit}</button>
+			<button type="button" class="w-link" onclick={close}>Annuller</button>
+			{#if onremove}<button type="button" class="w-quiet w-push" onclick={onremove}>Slet sektion</button>{/if}
+		</div>
+	</form>
+{/snippet}
 
-		{#if sections.length > 1}
-			<nav class="vb-toc" aria-label="Sektioner">
-				{#each sections as section}
-					<a href="#s-{section.id}">{section.title || 'Uden titel'}</a>
-				{/each}
-			</nav>
-		{/if}
-
-		{#each sections as section, index (section.id)}
-			<section class="vb-section" id="s-{section.id}">
-				{#if editing === section.id}
-					<form class="work-form" onsubmit={saveSection}>
-						<label>Overskrift <input bind:value={draftTitle} /></label>
-						<label>Tekst (markdown) <textarea bind:value={draftBody} rows="14"></textarea></label>
-						<div class="row">
-							<button type="submit" disabled={busy}>Gem</button>
-							<button type="button" class="secondary" onclick={close}>Annuller</button>
-							<button type="button" class="secondary" onclick={() => remove(section)}>Slet</button>
+<div class="w-page w-page-wide">
+	{#if vidensbank.error}
+		<p class="w-note">{vidensbank.error}</p>
+	{:else if !vidensbank.ready}
+		<p class="w-note">Henter …</p>
+	{:else if !bank}
+		<PageHeader eyebrow="Vidensbank" eyebrowHref="/work/vidensbank" title="Banken findes ikke" />
+	{:else}
+		<div class="w-doc" class:has-toc={sections.length > 1}>
+			<article class="w-doc-main">
+				{#if editing === 'intro'}
+					<a class="w-eyebrow w-eyebrow-link" href="/work/vidensbank">Vidensbank</a>
+					<form class="w-editor w-editor-head" onsubmit={saveIntro}>
+						<input class="w-field w-field-title" bind:value={draftTitle} aria-label="Titel" required />
+						<textarea class="w-area" bind:value={draftBody} rows="6" placeholder="Indledning i markdown" aria-label="Indledning (markdown)"></textarea>
+						<div class="w-actions">
+							<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
+							<button type="button" class="w-link" onclick={close}>Annuller</button>
 						</div>
 					</form>
 				{:else}
-					<header class="vb-head">
-						<h3>{section.title || 'Uden titel'}</h3>
-						<div class="row">
-							<button type="button" class="secondary" onclick={() => open(section.id, section.title, section.body)}>Ret</button>
-							<button type="button" class="secondary" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => move(index, -1)}>↑</button>
-							<button type="button" class="secondary" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => move(index, 1)}>↓</button>
-						</div>
-					</header>
-					<div class="vb-md">{@html renderMarkdown(section.body)}</div>
+					<PageHeader eyebrow="Vidensbank" eyebrowHref="/work/vidensbank" title={bank.title || bank.id}>
+						{#snippet actions()}
+							<button type="button" class="w-quiet" onclick={() => open('intro', bank.title, bank.intro)}>Ret</button>
+						{/snippet}
+					</PageHeader>
+					{#if bank.intro}
+						<div class="w-prose w-intro">{@html renderMarkdown(bank.intro)}</div>
+					{/if}
 				{/if}
-			</section>
-		{/each}
 
-		{#if editing === 'new'}
-			<form class="work-form" onsubmit={saveSection}>
-				<label>Overskrift <input bind:value={draftTitle} required /></label>
-				<label>Tekst (markdown) <textarea bind:value={draftBody} rows="10"></textarea></label>
-				<div class="row">
-					<button type="submit" disabled={busy}>Tilføj</button>
-					<button type="button" class="secondary" onclick={close}>Annuller</button>
-				</div>
-			</form>
-		{:else}
-			<div class="row vb-add"><button type="button" onclick={() => open('new')}>Ny sektion</button></div>
-		{/if}
-		<p class="status">{status}</p>
-	</article>
-{/if}
+				{#each sections as section, index (section.id)}
+					<section class="w-doc-section" id="s-{section.id}">
+						{#if editing === section.id}
+							{@render sectionForm('Gem', 14, () => remove(section))}
+						{:else}
+							<header class="w-doc-section-head">
+								<h2>{section.title || 'Uden titel'}</h2>
+								<div class="w-tools">
+									<button type="button" class="w-quiet" onclick={() => open(section.id, section.title, section.body)}>Ret</button>
+									<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => move(index, -1)}>↑</button>
+									<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => move(index, 1)}>↓</button>
+								</div>
+							</header>
+							<div class="w-prose">{@html renderMarkdown(section.body)}</div>
+						{/if}
+					</section>
+				{:else}
+					{#if editing !== 'new'}<Empty text="Ingen sektioner endnu." />{/if}
+				{/each}
+
+				{#if editing === 'new'}
+					<section class="w-doc-section">{@render sectionForm('Tilføj', 10)}</section>
+				{:else}
+					<div class="w-actions w-doc-end">
+						<button type="button" class="w-btn" onclick={() => open('new')}>Ny sektion</button>
+					</div>
+				{/if}
+				<p class="w-note">{status}</p>
+			</article>
+
+			{#if sections.length > 1}
+				<nav class="w-toc" aria-label="Sektioner">
+					<p class="w-eyebrow">Indhold</p>
+					<ol>
+						{#each sections as section, index}
+							<li><a href="#s-{section.id}"><span class="w-num">{index + 1}</span>{section.title || 'Uden titel'}</a></li>
+						{/each}
+					</ol>
+				</nav>
+			{/if}
+		</div>
+	{/if}
+</div>

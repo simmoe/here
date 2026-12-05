@@ -8,6 +8,9 @@
 	import { newSectionId, renderMarkdown, type Section } from '$lib/vidensbank.svelte';
 	import { CARDS, STATUSES, cardStorage, ideer, prepareImage, type CardImage, type Status } from '$lib/ideer.svelte';
 	import IdeaImage from '$lib/IdeaImage.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
+	import Empty from '$lib/work/Empty.svelte';
+	import StatusDot from '$lib/work/Status.svelte';
 
 	const id = $derived(page.params.id ?? '');
 	const card = $derived(ideer.card(id));
@@ -224,169 +227,190 @@
 	}
 </script>
 
-<p class="crumb"><a href="/work/ideer">Idéer</a></p>
+<svelte:head><title>{card?.title || 'Idé'}</title></svelte:head>
 
-{#if ideer.error}
-	<p class="status">{ideer.error}</p>
-{:else if !ideer.ready}
-	<p class="status">Henter …</p>
-{:else if !card}
-	<p class="status">Kortet findes ikke.</p>
-{:else}
-	<article class="vb idea">
-		{#if editing === 'head'}
-			<form class="work-form" onsubmit={saveHead}>
-				<label>Titel <input bind:value={draftTitle} required /></label>
-				<label>Resumé (1–2 linjer) <textarea bind:value={draftBody} rows="3"></textarea></label>
-				<div class="row">
-					<button type="submit" disabled={busy}>Gem</button>
-					<button type="button" class="secondary" onclick={close}>Annuller</button>
-				</div>
-			</form>
-		{:else}
-			<header class="vb-head">
-				<h2>{card.title || 'Uden titel'}</h2>
-				<button type="button" class="secondary" onclick={() => open('head', card.title, card.summary)}>Ret</button>
-			</header>
-			{#if card.summary}<p class="idea-summary">{card.summary}</p>{/if}
-		{/if}
+{#snippet sectionForm(submit: string, rows: number, onremove?: () => void)}
+	<form class="w-editor" onsubmit={saveSection}>
+		<input class="w-field w-field-heading" bind:value={draftTitle} placeholder="Overskrift" aria-label="Overskrift" required={editing === 'new'} />
+		<textarea class="w-area" bind:value={draftBody} {rows} placeholder="Tekst i markdown" aria-label="Tekst (markdown)"></textarea>
+		<div class="w-actions">
+			<button type="submit" class="w-btn primary" disabled={busy}>{submit}</button>
+			<button type="button" class="w-link" onclick={close}>Annuller</button>
+			{#if onremove}<button type="button" class="w-quiet w-push" onclick={onremove}>Slet sektion</button>{/if}
+		</div>
+	</form>
+{/snippet}
 
-		{#if editing === 'tags'}
-			<form class="work-form idea-tag-form" onsubmit={saveTags}>
-				<div class="idea-tag-edit">
-					<span class="idea-chips-label">Fag</span>
-					{#each draftFag as tag}
-						<button type="button" class="chip on" onclick={() => (draftFag = draftFag.filter((item) => item !== tag))} aria-label="Fjern {tag}">{tag} ×</button>
-					{/each}
-					<input bind:value={newFag} onkeydown={(event) => tagKey(event, 'fag')} placeholder="Tilføj, Enter" />
-				</div>
-				<div class="idea-tag-edit">
-					<span class="idea-chips-label">Teknologi</span>
-					{#each draftTek as tag}
-						<button type="button" class="chip on" onclick={() => (draftTek = draftTek.filter((item) => item !== tag))} aria-label="Fjern {tag}">{tag} ×</button>
-					{/each}
-					<input bind:value={newTek} onkeydown={(event) => tagKey(event, 'tek')} placeholder="Tilføj, Enter" />
-				</div>
-				<div class="idea-tag-row">
-					<label>Moduler <input bind:value={draftModuler} placeholder="fx 4–6" /></label>
-					<label>Niveau <input bind:value={draftNiveau} placeholder="fx 1.g" /></label>
-					<label
-						>Status
-						<select bind:value={draftStatus}>
-							{#each STATUSES as option}<option value={option}>{option}</option>{/each}
-						</select>
-					</label>
-				</div>
-				<div class="row">
-					<button type="submit" disabled={busy}>Gem</button>
-					<button type="button" class="secondary" onclick={close}>Annuller</button>
-				</div>
-			</form>
-		{:else}
-			<div class="idea-tags idea-tags-head">
-				{#if card.tags?.status}<span class="tag status-{card.tags.status}">{card.tags.status}</span>{/if}
-				{#each card.tags?.fag ?? [] as tag}<span class="tag">{tag}</span>{/each}
-				{#each card.tags?.teknologi ?? [] as tag}<span class="tag">{tag}</span>{/each}
-				{#if card.tags?.moduler}<span class="tag plain">{card.tags.moduler} moduler</span>{/if}
-				{#if card.tags?.niveau}<span class="tag plain">{card.tags.niveau}</span>{/if}
-				<button type="button" class="tlink" onclick={openTags}>Ret tags</button>
-			</div>
-		{/if}
+{#snippet tagChips(list: string[], remove: (tag: string) => void)}
+	{#each list as tag}
+		<button type="button" class="w-chip on" onclick={() => remove(tag)} aria-label="Fjern {tag}">{tag} <span aria-hidden="true">×</span></button>
+	{/each}
+{/snippet}
 
-		<section class="vb-section idea-images">
-			<header class="vb-head">
-				<h3>Billeder</h3>
-				<div class="row">
-					<label class="file">
-						Tilføj billede
-						<input type="file" accept="image/*,.svg" multiple onchange={upload} disabled={busy} />
-					</label>
-					{#if images.length && editing !== 'images'}
-						<button type="button" class="tlink" onclick={openImages}>Ret</button>
-					{/if}
-				</div>
-			</header>
-			{#if editing === 'images'}
-				<form class="work-form" onsubmit={saveCaptions}>
-					{#each images as image, index (image.path)}
-						<div class="idea-image-edit">
-							<IdeaImage path={image.path} class="idea-thumb small" />
-							<div>
-								<label>Billedtekst <input bind:value={captions[image.path]} /></label>
-								<div class="row">
-									<button type="button" class="secondary" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveImage(index, -1)}>↑</button>
-									<button type="button" class="secondary" aria-label="Flyt ned" disabled={index === images.length - 1 || busy} onclick={() => moveImage(index, 1)}>↓</button>
-									<button type="button" class="secondary" disabled={busy} onclick={() => removeImage(image)}>Slet</button>
-								</div>
-							</div>
-						</div>
-					{/each}
-					<div class="row">
-						<button type="submit" disabled={busy}>Gem billedtekster</button>
-						<button type="button" class="secondary" onclick={close}>Luk</button>
-					</div>
-				</form>
-			{:else if images.length}
-				{#each images as image (image.path)}
-					<figure class="idea-figure">
-						<IdeaImage path={image.path} alt={image.caption ?? ''} />
-						{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
-					</figure>
-				{/each}
-			{:else}
-				<p class="meta">Ingen billeder.</p>
-			{/if}
-		</section>
-
-		{#if sections.length > 1}
-			<nav class="vb-toc" aria-label="Sektioner">
-				{#each sections as section}
-					<a href="#s-{section.id}">{section.title || 'Uden titel'}</a>
-				{/each}
-			</nav>
-		{/if}
-
-		{#each sections as section, index (section.id)}
-			<section class="vb-section" id="s-{section.id}">
-				{#if editing === section.id}
-					<form class="work-form" onsubmit={saveSection}>
-						<label>Overskrift <input bind:value={draftTitle} /></label>
-						<label>Tekst (markdown) <textarea bind:value={draftBody} rows="14"></textarea></label>
-						<div class="row">
-							<button type="submit" disabled={busy}>Gem</button>
-							<button type="button" class="secondary" onclick={close}>Annuller</button>
-							<button type="button" class="secondary" onclick={() => removeSection(section)}>Slet</button>
+<div class="w-page w-page-wide">
+	{#if ideer.error}
+		<p class="w-note">{ideer.error}</p>
+	{:else if !ideer.ready}
+		<p class="w-note">Henter …</p>
+	{:else if !card}
+		<PageHeader eyebrow="Idéer" eyebrowHref="/work/ideer" title="Kortet findes ikke" />
+	{:else}
+		<div class="w-doc w-doc-idea">
+			<div class="w-doc-head">
+				{#if editing === 'head'}
+					<a class="w-eyebrow w-eyebrow-link" href="/work/ideer">Idéer</a>
+					<form class="w-editor w-editor-head" onsubmit={saveHead}>
+						<input class="w-field w-field-title" bind:value={draftTitle} aria-label="Titel" placeholder="Titel" required />
+						<textarea class="w-area w-area-lede" bind:value={draftBody} rows="3" placeholder="Resumé på 1–2 linjer" aria-label="Resumé"></textarea>
+						<div class="w-actions">
+							<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
+							<button type="button" class="w-link" onclick={close}>Annuller</button>
 						</div>
 					</form>
 				{:else}
-					<header class="vb-head">
-						<h3>{section.title || 'Uden titel'}</h3>
-						<div class="row">
-							<button type="button" class="secondary" onclick={() => open(section.id, section.title, section.body)}>Ret</button>
-							<button type="button" class="secondary" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveSection(index, -1)}>↑</button>
-							<button type="button" class="secondary" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => moveSection(index, 1)}>↓</button>
+					<PageHeader eyebrow="Idéer" eyebrowHref="/work/ideer" title={card.title || 'Uden titel'} lede={card.summary}>
+						{#snippet actions()}
+							<button type="button" class="w-quiet" onclick={() => open('head', card.title, card.summary)}>Ret</button>
+						{/snippet}
+					</PageHeader>
+				{/if}
+			</div>
+
+			<aside class="w-aside">
+				{#if editing === 'tags'}
+					<form class="w-editor w-tag-form" onsubmit={saveTags}>
+						<p class="w-eyebrow">Om kortet</p>
+						<div class="w-fieldset">
+							<span class="w-field-label">Fag</span>
+							<div class="w-chips">
+								{@render tagChips(draftFag, (tag) => (draftFag = draftFag.filter((item) => item !== tag)))}
+							</div>
+							<input class="w-field" bind:value={newFag} onkeydown={(event) => tagKey(event, 'fag')} placeholder="Tilføj, Enter" aria-label="Tilføj fag" />
+						</div>
+						<div class="w-fieldset">
+							<span class="w-field-label">Teknologi</span>
+							<div class="w-chips">
+								{@render tagChips(draftTek, (tag) => (draftTek = draftTek.filter((item) => item !== tag)))}
+							</div>
+							<input class="w-field" bind:value={newTek} onkeydown={(event) => tagKey(event, 'tek')} placeholder="Tilføj, Enter" aria-label="Tilføj teknologi" />
+						</div>
+						<label class="w-fieldset"><span class="w-field-label">Moduler</span><input class="w-field" bind:value={draftModuler} placeholder="fx 4–6" /></label>
+						<label class="w-fieldset"><span class="w-field-label">Niveau</span><input class="w-field" bind:value={draftNiveau} placeholder="fx 1.g" /></label>
+						<label class="w-fieldset">
+							<span class="w-field-label">Status</span>
+							<select class="w-field" bind:value={draftStatus}>
+								{#each STATUSES as option}<option value={option}>{option}</option>{/each}
+							</select>
+						</label>
+						<div class="w-actions">
+							<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
+							<button type="button" class="w-link" onclick={close}>Annuller</button>
+						</div>
+					</form>
+				{:else}
+					<div class="w-facts">
+						<div class="w-facts-head">
+							<p class="w-eyebrow">Om kortet</p>
+							<button type="button" class="w-quiet" onclick={openTags}>Ret</button>
+						</div>
+						<dl>
+							<div><dt>Status</dt><dd>{#if card.tags?.status}<StatusDot value={card.tags.status} />{:else}–{/if}</dd></div>
+							<div><dt>Fag</dt><dd>{card.tags?.fag?.join(' · ') || '–'}</dd></div>
+							<div><dt>Teknologi</dt><dd>{card.tags?.teknologi?.join(' · ') || '–'}</dd></div>
+							<div><dt>Moduler</dt><dd>{card.tags?.moduler || '–'}</dd></div>
+							<div><dt>Niveau</dt><dd>{card.tags?.niveau || '–'}</dd></div>
+						</dl>
+					</div>
+				{/if}
+
+				{#if sections.length > 1}
+					<nav class="w-toc" aria-label="Sektioner">
+						<p class="w-eyebrow">Indhold</p>
+						<ol>
+							{#each sections as section, index}
+								<li><a href="#s-{section.id}"><span class="w-num">{index + 1}</span>{section.title || 'Uden titel'}</a></li>
+							{/each}
+						</ol>
+					</nav>
+				{/if}
+			</aside>
+
+			<article class="w-doc-main">
+				<section class="w-gallery">
+					<header class="w-doc-section-head w-gallery-head">
+						<p class="w-eyebrow">Billeder</p>
+						<div class="w-tools w-tools-on">
+							<label class="w-quiet w-file">
+								Tilføj
+								<input type="file" accept="image/*,.svg" multiple onchange={upload} disabled={busy} />
+							</label>
+							{#if images.length && editing !== 'images'}
+								<button type="button" class="w-quiet" onclick={openImages}>Ret</button>
+							{/if}
 						</div>
 					</header>
-					<div class="vb-md">{@html renderMarkdown(section.body)}</div>
-				{/if}
-			</section>
-		{/each}
+					{#if editing === 'images'}
+						<form class="w-editor" onsubmit={saveCaptions}>
+							{#each images as image, index (image.path)}
+								<div class="w-image-edit">
+									<span class="w-image-edit-thumb"><IdeaImage path={image.path} /></span>
+									<div class="w-image-edit-body">
+										<input class="w-field" bind:value={captions[image.path]} placeholder="Billedtekst" aria-label="Billedtekst" />
+										<div class="w-tools w-tools-on">
+											<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveImage(index, -1)}>↑</button>
+											<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === images.length - 1 || busy} onclick={() => moveImage(index, 1)}>↓</button>
+											<button type="button" class="w-quiet" disabled={busy} onclick={() => removeImage(image)}>Slet</button>
+										</div>
+									</div>
+								</div>
+							{/each}
+							<div class="w-actions">
+								<button type="submit" class="w-btn primary" disabled={busy}>Gem billedtekster</button>
+								<button type="button" class="w-link" onclick={close}>Luk</button>
+							</div>
+						</form>
+					{:else if images.length}
+						<div class="w-figures" class:single={images.length === 1}>
+							{#each images as image, index (image.path)}
+								<figure class:w-hero={index === 0}>
+									<div class="w-figure-frame"><IdeaImage path={image.path} alt={image.caption ?? ''} /></div>
+									{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
+								</figure>
+							{/each}
+						</div>
+					{:else}
+						<Empty text="Ingen billeder endnu." />
+					{/if}
+				</section>
 
-		{#if editing === 'new'}
-			<form class="work-form" onsubmit={saveSection}>
-				<label>Overskrift <input bind:value={draftTitle} required /></label>
-				<label>Tekst (markdown) <textarea bind:value={draftBody} rows="10"></textarea></label>
-				<div class="row">
-					<button type="submit" disabled={busy}>Tilføj</button>
-					<button type="button" class="secondary" onclick={close}>Annuller</button>
-				</div>
-			</form>
-		{:else}
-			<div class="row vb-add">
-				<button type="button" onclick={() => open('new')}>Ny sektion</button>
-				<button type="button" class="secondary" disabled={busy} onclick={removeCard}>Slet kort</button>
-			</div>
-		{/if}
-		<p class="status">{status}</p>
-	</article>
-{/if}
+				{#each sections as section, index (section.id)}
+					<section class="w-doc-section" id="s-{section.id}">
+						{#if editing === section.id}
+							{@render sectionForm('Gem', 14, () => removeSection(section))}
+						{:else}
+							<header class="w-doc-section-head">
+								<h2>{section.title || 'Uden titel'}</h2>
+								<div class="w-tools">
+									<button type="button" class="w-quiet" onclick={() => open(section.id, section.title, section.body)}>Ret</button>
+									<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveSection(index, -1)}>↑</button>
+									<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => moveSection(index, 1)}>↓</button>
+								</div>
+							</header>
+							<div class="w-prose">{@html renderMarkdown(section.body)}</div>
+						{/if}
+					</section>
+				{/each}
+
+				{#if editing === 'new'}
+					<section class="w-doc-section">{@render sectionForm('Tilføj', 10)}</section>
+				{:else}
+					<div class="w-actions w-doc-end">
+						<button type="button" class="w-btn" onclick={() => open('new')}>Ny sektion</button>
+						<button type="button" class="w-quiet w-push" disabled={busy} onclick={removeCard}>Slet kort</button>
+					</div>
+				{/if}
+				<p class="w-note">{status}</p>
+			</article>
+		</div>
+	{/if}
+</div>

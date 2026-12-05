@@ -4,6 +4,8 @@
 	import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
 	import { BANKS, slugify, vidensbank } from '$lib/vidensbank.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
+	import Empty from '$lib/work/Empty.svelte';
 
 	let title = $state('');
 	let status = $state('');
@@ -39,27 +41,39 @@
 	}
 </script>
 
-<h2>Vidensbank</h2>
-{#if vidensbank.error}
-	<p class="status">{vidensbank.error}</p>
-{:else if !vidensbank.ready}
-	<p class="status">Henter …</p>
-{:else}
-	<ul class="work-list">
-		{#each vidensbank.banks as bank}
-			<li>
-				<a href="/work/vidensbank/{bank.id}">
-					<span>{bank.title || bank.id}</span>
-					<span class="meta">{bank.sections?.length ?? 0} sektioner</span>
-				</a>
-			</li>
-		{:else}
-			<li class="meta">Ingen banker endnu.</li>
-		{/each}
-	</ul>
-	<form class="work-form" onsubmit={create}>
-		<label>Ny bank <input bind:value={title} placeholder="Navn" required /></label>
-		<div class="row"><button type="submit">Opret</button></div>
-		<p class="status">{status}</p>
-	</form>
-{/if}
+<svelte:head><title>Vidensbank</title></svelte:head>
+
+<div class="w-page">
+	<PageHeader eyebrow="Samlinger" title="Vidensbank" />
+
+	{#if vidensbank.error}
+		<p class="w-note">{vidensbank.error}</p>
+	{:else if !vidensbank.ready}
+		<p class="w-note">Henter …</p>
+	{:else}
+		<section class="w-section">
+			<p class="w-eyebrow">Banker</p>
+			{#if vidensbank.banks.length}
+				<ul class="w-rows">
+					{#each vidensbank.banks as bank, index}
+						<li>
+							<a href="/work/vidensbank/{bank.id}">
+								<span class="w-num">{index + 1}</span>
+								<span class="w-row-title">{bank.title || bank.id}</span>
+								<span class="w-meta">{bank.sections?.length ?? 0} sektioner</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<Empty text="Ingen banker endnu." />
+			{/if}
+		</section>
+
+		<form class="w-inline-form" onsubmit={create}>
+			<input class="w-field" bind:value={title} placeholder="Ny bank" aria-label="Navn på ny bank" required />
+			<button type="submit" class="w-link">Opret</button>
+		</form>
+		<p class="w-note">{status}</p>
+	{/if}
+</div>

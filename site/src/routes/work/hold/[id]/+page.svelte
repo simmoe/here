@@ -5,6 +5,7 @@
 	import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
 	import ScoreMarks from '$lib/ScoreMarks.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
 	import { formatDate, yearLabel, workData } from '$lib/work.svelte';
 
 	const classId = $derived(page.params.id ?? '');
@@ -57,17 +58,16 @@
 
 </script>
 
+<svelte:head><title>{current?.title || 'Hold'}</title></svelte:head>
+
+<div class="w-page">
 {#if current}
-	<nav class="crumb" aria-label="Sti">
-		<a href="/work">Arbejde</a>
-		<span aria-hidden="true">/</span>
-		<span>{yearLabel(current.year)}</span>
-		<span aria-hidden="true">/</span>
-		<span class="here">{current.title}</span>
-	</nav>
-	<h2>{current.title}</h2>
-	<p class="meta">{[current.subject, current.level].filter(Boolean).join(' · ')}</p>
-	<p class="status">{status}</p>
+	<PageHeader
+		eyebrow={'Hold ' + yearLabel(current.year)}
+		title={current.title}
+		lede={[current.subject, current.level, rows.length + ' elever'].filter(Boolean).join(' · ')}
+	/>
+	<p class="w-note">{status}</p>
 	<ul class="pupils">
 		{#each rows as row}
 			{@const open = openId === row.enrollment.studentId}
@@ -81,7 +81,7 @@
 					<span class="chevron" aria-hidden="true"></span>
 					<span class="name">{row.student?.name || 'Ukendt elev'}</span>
 					{#if row.student?.birthDate || row.enrollment.studyLine}
-						<span class="meta">
+						<span class="pupil-meta">
 							{#if row.student?.birthDate}<span class="birth">{formatDate(row.student.birthDate)}</span>{/if}
 							{#if row.student?.birthDate && row.enrollment.studyLine}<br />{/if}
 							{#if row.enrollment.studyLine}<span class="line">{row.enrollment.studyLine}</span>{/if}
@@ -123,5 +123,6 @@
 		{/each}
 	</ul>
 {:else}
-	<p class="meta">Holdet findes ikke.</p>
+	<PageHeader eyebrow="Hold" title="Holdet findes ikke" />
 {/if}
+</div>

@@ -10,6 +10,7 @@
 	import { agendaStatus, entryStub, notesStatus, openPhotoPicker, photoStatus, placeStatus, scaleJpeg, type EntryDoc } from '$lib/entry';
 	import { getDb, getFirebaseApp } from '$lib/firebase/client';
 	import { workData, type Note } from '$lib/work.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
 
 	type Section = 'place' | 'agenda' | 'photos' | 'notes';
 
@@ -64,6 +65,15 @@
 		showPanel = false;
 		panelError = '';
 		working = '';
+	}
+
+	/** Days from the shown day back to today. */
+	function copenhagenDiff() {
+		const toUtc = (value: string) => {
+			const [year, month, date] = value.split('-').map(Number);
+			return Date.UTC(year, month - 1, date);
+		};
+		return Math.round((toUtc(copenhagenToday()) - toUtc(day)) / 86400000);
 	}
 
 	function identity(event: ProgramEvent) {
@@ -377,15 +387,19 @@
 
 <svelte:head><title>{dayHeading(day)}</title></svelte:head>
 
-<div class="day-page">
+<div class="w-page w-page-wide day-page">
 <div class="day-board">
 	<div>
-		<div class="day-nav">
-			<button type="button" class="tlink" onclick={() => shiftDay(-1)}>I går</button>
-			<button type="button" class="tlink" onclick={() => shiftDay(1)}>I morgen</button>
-		</div>
-		<h2>{dayHeading(day)}</h2>
-		{#if status}<p class="status">{status}</p>{/if}
+		<PageHeader eyebrow={day === copenhagenToday() ? 'I dag' : 'Dag'} title={dayHeading(day)}>
+			{#snippet actions()}
+				<div class="day-nav">
+					<button type="button" class="w-link" onclick={() => shiftDay(-1)} aria-label="Dagen før">← Før</button>
+					{#if day !== copenhagenToday()}<button type="button" class="w-link" onclick={() => shiftDay(copenhagenDiff())}>I dag</button>{/if}
+					<button type="button" class="w-link" onclick={() => shiftDay(1)} aria-label="Dagen efter">Efter →</button>
+				</div>
+			{/snippet}
+		</PageHeader>
+		{#if status}<p class="w-note">{status}</p>{/if}
 		<ul class="day">
 			{#each events as event (identity(event))}
 				<li class:open={openKey === keys[identity(event)] && openKey !== ''}>

@@ -5,6 +5,9 @@
 	import { getDb } from '$lib/firebase/client';
 	import { CARDS, STATUSES, ideer, type Card } from '$lib/ideer.svelte';
 	import IdeaImage from '$lib/IdeaImage.svelte';
+	import PageHeader from '$lib/work/PageHeader.svelte';
+	import Empty from '$lib/work/Empty.svelte';
+	import Status from '$lib/work/Status.svelte';
 
 	type Kind = 'fag' | 'teknologi' | 'moduler' | 'niveau' | 'status';
 	const KINDS: { key: Kind; label: string }[] = [
@@ -68,6 +71,13 @@
 		picked[kind] = list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 	}
 
+	const filtering = $derived(!!query.trim() || KINDS.some(({ key }) => picked[key].length));
+
+	function clearFilters() {
+		query = '';
+		picked = { fag: [], teknologi: [], moduler: [], niveau: [], status: [] };
+	}
+
 	async function create() {
 		busy = true;
 		status = '';
@@ -92,60 +102,76 @@
 	}
 </script>
 
-<header class="vb-head">
-	<h2>Idéer</h2>
-	<button type="button" onclick={create} disabled={busy || !ideer.ready || !!ideer.error}>Nyt kort</button>
-</header>
-<p class="status">{status}</p>
+<svelte:head><title>Idéer</title></svelte:head>
 
-{#if ideer.error}
-	<p class="status">{ideer.error}</p>
-{:else if !ideer.ready}
-	<p class="status">Henter …</p>
-{:else}
-	<div class="idea-filters">
-		<input type="search" bind:value={query} placeholder="Søg i kortene" aria-label="Søg" />
-		{#each KINDS as kind}
-			{#if options[kind.key].length}
-				<div class="idea-chips" role="group" aria-label={kind.label}>
-					<span class="idea-chips-label">{kind.label}</span>
-					{#each options[kind.key] as value}
-						<button
-							type="button"
-							class="chip"
-							class:on={picked[kind.key].includes(value)}
-							aria-pressed={picked[kind.key].includes(value)}
-							onclick={() => toggle(kind.key, value)}>{value}</button
-						>
-					{/each}
-				</div>
-			{/if}
-		{/each}
-	</div>
+<div class="w-page w-page-wide">
+	<PageHeader eyebrow="Samlinger" title="Idéer">
+		{#snippet actions()}
+			<button type="button" class="w-btn primary" onclick={create} disabled={busy || !ideer.ready || !!ideer.error}>Nyt kort</button>
+		{/snippet}
+	</PageHeader>
+	<p class="w-note">{status}</p>
 
-	<ul class="idea-grid">
-		{#each shown as card (card.id)}
-			<li>
-				<a class="idea-card" href="/work/ideer/{card.id}">
-					{#if card.images?.length}
-						<IdeaImage path={card.images[0].path} class="idea-thumb" />
+	{#if ideer.error}
+		<p class="w-note">{ideer.error}</p>
+	{:else if !ideer.ready}
+		<p class="w-note">Henter …</p>
+	{:else}
+		<div class="w-filters">
+			<input class="w-field w-search" type="search" bind:value={query} placeholder="Søg i kortene" aria-label="Søg" />
+			<div class="w-filter-groups">
+				{#each KINDS as kind}
+					{#if options[kind.key].length}
+						<div class="w-filter" role="group" aria-label={kind.label}>
+							<span class="w-eyebrow">{kind.label}</span>
+							<div class="w-chips">
+								{#each options[kind.key] as value}
+									<button
+										type="button"
+										class="w-chip"
+										class:on={picked[kind.key].includes(value)}
+										aria-pressed={picked[kind.key].includes(value)}
+										onclick={() => toggle(kind.key, value)}>{value}</button
+									>
+								{/each}
+							</div>
+						</div>
 					{/if}
-					<span class="idea-card-body">
-						<span class="idea-card-title">{card.title || 'Uden titel'}</span>
-						{#if card.summary}<span class="idea-card-summary">{card.summary}</span>{/if}
-						<span class="idea-tags">
-							{#if card.tags?.status}<span class="tag status-{card.tags.status}">{card.tags.status}</span>{/if}
-							{#each [...values(card, 'fag'), ...values(card, 'teknologi')] as tag}
-								<span class="tag">{tag}</span>
-							{/each}
-							{#if card.tags?.moduler}<span class="tag plain">{card.tags.moduler} moduler</span>{/if}
-							{#if card.tags?.niveau}<span class="tag plain">{card.tags.niveau}</span>{/if}
-						</span>
-					</span>
-				</a>
-			</li>
+				{/each}
+			</div>
+			<p class="w-meta w-count">
+				{shown.length === ideer.cards.length ? `${shown.length} kort` : `${shown.length} af ${ideer.cards.length} kort`}
+				{#if filtering}<button type="button" class="w-link" onclick={clearFilters}>Nulstil</button>{/if}
+			</p>
+		</div>
+
+		{#if shown.length}
+			<ul class="w-cards">
+				{#each shown as card (card.id)}
+					{@const tags = [...values(card, 'fag'), ...values(card, 'teknologi')]}
+					<li>
+						<a class="w-card" href="/work/ideer/{card.id}">
+							<span class="w-card-media">
+								{#if card.images?.length}
+									<IdeaImage path={card.images[0].path} class="w-card-img" />
+								{:else}
+									<span class="w-card-blank" aria-hidden="true">{(card.title || '·').slice(0, 1)}</span>
+								{/if}
+							</span>
+							<span class="w-card-top">
+								<Status value={card.tags?.status} />
+								{#if card.tags?.moduler}<span class="w-meta">{card.tags.moduler} moduler</span>{/if}
+								{#if card.tags?.niveau}<span class="w-meta">{card.tags.niveau}</span>{/if}
+							</span>
+							<span class="w-card-title">{card.title || 'Uden titel'}</span>
+							{#if card.summary}<span class="w-card-excerpt">{card.summary}</span>{/if}
+							{#if tags.length}<span class="w-card-tags">{tags.join(' · ')}</span>{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
 		{:else}
-			<li class="meta">{ideer.cards.length ? 'Ingen kort passer på filteret.' : 'Ingen kort endnu.'}</li>
-		{/each}
-	</ul>
-{/if}
+			<Empty text={ideer.cards.length ? 'Ingen kort passer på filteret.' : 'Ingen kort endnu.'} />
+		{/if}
+	{/if}
+</div>
