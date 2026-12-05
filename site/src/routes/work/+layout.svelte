@@ -66,7 +66,8 @@
 				<button type="button" class="link" onclick={() => authState.logout()}>Log ud</button>
 			</div>
 		</aside>
-		<main class="work-main" class:wide={path === '/work/dag' || path === '/work/ideer'}>
+		<main class="work-main" class:wide={path === '/work/dag'}
+			class:ideas={path === '/work/ideer'}>
 			{@render children()}
 		</main>
 	</div>

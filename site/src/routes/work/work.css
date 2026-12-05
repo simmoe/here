@@ -976,7 +976,7 @@
 }
 
 .idea-filters input[type='search'] {
-	max-width: 28rem;
+	max-width: 420px;
 }
 
 .idea-chips,
@@ -1016,8 +1016,12 @@
 	margin: 1.5rem 0 0;
 	padding: 0;
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-	gap: 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 16px;
+}
+
+.work-main.ideas {
+	max-width: 1180px;
 }
 
 .idea-card {
