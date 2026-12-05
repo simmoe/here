@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { authState } from '$lib/auth.svelte';
 	import { page } from '$app/state';
 	import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
@@ -15,8 +16,9 @@
 	let status = $state('');
 	let busy = $state(false);
 
+	// Wait for the owner's login before reading: an early read is denied and not retried.
 	$effect(() => {
-		vidensbank.listen();
+		if (authState.isOwner) vidensbank.listen();
 	});
 
 	function open(key: string, title = '', body = '') {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { authState } from '$lib/auth.svelte';
 	import { goto } from '$app/navigation';
 	import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
@@ -7,8 +8,9 @@
 	let title = $state('');
 	let status = $state('');
 
+	// Wait for the owner's login before reading: an early read is denied and not retried.
 	$effect(() => {
-		vidensbank.listen();
+		if (authState.isOwner) vidensbank.listen();
 	});
 
 	async function create(event: SubmitEvent) {
