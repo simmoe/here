@@ -153,7 +153,7 @@
 						<a class="w-card" href="/work/ideer/{card.id}">
 							<span class="w-card-media">
 								{#if card.images?.length}
-									<IdeaImage path={card.images[0].path} class="w-card-img" />
+									<IdeaImage path={card.images[0].path} class={/\.(jpe?g|webp|heic)$/i.test(card.images[0].path) ? 'w-card-img' : 'w-card-img fit'} />
 								{:else}
 									<span class="w-card-blank" aria-hidden="true">{(card.title || '·').slice(0, 1)}</span>
 								{/if}

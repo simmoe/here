@@ -275,7 +275,8 @@ html:has(.work-gate) {
 .rail-foot {
 	display: flex;
 	gap: 1.25rem;
-	padding: 1rem 2rem 1.5rem;
+	margin: 0 2rem;
+	padding: 1rem 0 1.5rem;
 	border-top: 1px solid var(--rule);
 }
 
@@ -845,6 +846,14 @@ a.w-eyebrow-link:hover {
 	object-fit: cover;
 	object-position: center top;
 	transition: transform 600ms var(--ease);
+}
+
+/* Diagrams and screenshots are shown whole; photos fill the frame. */
+.work-shell .w-card-img.fit {
+	box-sizing: border-box;
+	padding: 0.9rem;
+	object-fit: contain;
+	object-position: center;
 }
 
 .w-card:hover .w-card-img {
@@ -1750,8 +1759,8 @@ p.w-prose {
 	}
 
 	.rail-nav-mobile .rail-foot {
-		margin: 1.75rem -1.25rem 0;
-		padding: 1rem 1.25rem 1.25rem;
+		margin: 1.75rem 0 0;
+		padding: 1rem 0 1.25rem;
 	}
 
 	.rail-list a {
