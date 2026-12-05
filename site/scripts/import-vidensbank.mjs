@@ -25,7 +25,8 @@ const COLLECTION = 'here_private_vidensbank';
 const DATA = join(homedir(), 'Documents/github/personal-assistant/data');
 const ALLOWED = {
 	'skolen-efter-ai': { order: 1 },
-	linkedin: { order: 2 }
+	linkedin: { order: 2 },
+	undervisningsideer: { order: 3 }
 };
 
 const args = process.argv.slice(2);
