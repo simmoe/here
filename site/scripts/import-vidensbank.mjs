@@ -117,7 +117,7 @@ const docUrl = (id) =>
 	`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${COLLECTION}/${id}`;
 
 if (write && !(await liveRulesProtectBanks())) {
-	console.error(`Stop: live-reglerne har ingen ejer-blok for ${COLLECTION}. Deploy reglerne først (cursor-global-setup).`);
+	console.error(`Stop: live-reglerne har ingen ejer-blok for ${COLLECTION}. Deploy reglerne først (personal-assistant/infra/firebase-rules).`);
 	process.exit(1);
 }
 
