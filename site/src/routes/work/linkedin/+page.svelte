@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { authState } from '$lib/auth.svelte';
-	import { goto } from '$app/navigation';
+	import { goto, replaceState } from '$app/navigation';
+	import { page } from '$app/state';
 	import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
 	import { renderMarkdown } from '$lib/vidensbank.svelte';
@@ -16,24 +17,32 @@
 		latest,
 		linkedin,
 		wordCount,
-		type Post
+		type Post,
+		type PostStatus
 	} from '$lib/linkedin.svelte';
-	import PageHeader from '$lib/work/PageHeader.svelte';
 	import Empty from '$lib/work/Empty.svelte';
-	import Status from '$lib/work/Status.svelte';
 
 	type Sort = 'nyeste' | 'views' | 'reactions' | 'comments';
 	const SORTS: { key: Sort; label: string }[] = [
 		{ key: 'nyeste', label: 'Nyeste' },
-		{ key: 'views', label: 'Visninger' },
-		{ key: 'reactions', label: 'Reaktioner' },
-		{ key: 'comments', label: 'Kommentarer' }
+		{ key: 'views', label: 'Flest visninger' },
+		{ key: 'reactions', label: 'Flest reaktioner' },
+		{ key: 'comments', label: 'Flest kommentarer' }
+	];
+	const GROUPS: { key: PostStatus; label: string }[] = [
+		{ key: 'publiceret', label: 'Publiceret' },
+		{ key: 'kladde', label: 'Kladder' },
+		{ key: 'idé', label: 'Idéer' }
 	];
 
-	let query = $state('');
-	let pickedStatus = $state<string[]>([]);
-	let pickedTema = $state<string[]>([]);
-	let sort = $state<Sort>('nyeste');
+	// Filters live in the URL, so they survive the way back from a post.
+	const params = page.url.searchParams;
+	let view = $state<'' | PostStatus>((STATUSES as readonly string[]).includes(params.get('status') ?? '') ? (params.get('status') as PostStatus) : '');
+	let tema = $state(params.get('tema') ?? '');
+	let sort = $state<Sort>(SORTS.some((item) => item.key === params.get('sort')) ? (params.get('sort') as Sort) : 'nyeste');
+	let query = $state(params.get('q') ?? '');
+
+	let showGuide = $state(false);
 	let editingGuide = $state(false);
 	let draftGuide = $state('');
 	let status = $state('');
@@ -44,49 +53,78 @@
 		if (authState.isOwner) linkedin.listen();
 	});
 
+	$effect(() => {
+		const url = new URL(location.href);
+		if (url.pathname !== '/work/linkedin') return;
+		const set = (key: string, value: string) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key));
+		set('status', view);
+		set('tema', tema);
+		set('sort', sort === 'nyeste' ? '' : sort);
+		set('q', query.trim());
+		if (url.href !== location.href) replaceState(url, {});
+	});
+
 	const temaer = $derived(
 		[...new Set(linkedin.posts.map((post) => post.tema).filter((value): value is string => !!value))].sort((a, b) =>
 			a.localeCompare(b, 'da')
 		)
 	);
-	const statuses = $derived(STATUSES.filter((value) => linkedin.posts.some((post) => post.status === value)));
-	const counts = $derived(Object.fromEntries(STATUSES.map((value) => [value, linkedin.posts.filter((post) => post.status === value).length])));
 
-	/** Published date, else last change, as a sortable string. */
+	/** Published date, else creation, as a sortable string. */
 	function when(post: Post) {
 		if (post.publishedAt) return post.publishedAt;
-		const seconds = post.updatedAt?.seconds ?? post.createdAt?.seconds;
+		const seconds = post.createdAt?.seconds ?? post.updatedAt?.seconds;
 		return seconds ? new Date(seconds * 1000).toISOString() : '';
 	}
 
-	const shown = $derived.by(() => {
+	const matching = $derived.by(() => {
 		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-		const list = linkedin.posts.filter((post) => {
-			if (pickedStatus.length && !pickedStatus.includes(post.status ?? '')) return false;
-			if (pickedTema.length && !pickedTema.includes(post.tema ?? '')) return false;
-			if (!words.length) return true;
-			const text = [post.title, post.tema, post.text, post.notes].join(' ').toLowerCase();
-			return words.every((word) => text.includes(word));
-		});
-		return list.sort((a, b) => {
-			if (sort !== 'nyeste') {
-				const diff = (latest(b)?.[sort] ?? -1) - (latest(a)?.[sort] ?? -1);
-				if (diff) return diff;
-			}
-			return when(b).localeCompare(when(a));
-		});
+		return linkedin.posts
+			.filter((post) => {
+				if (tema && post.tema !== tema) return false;
+				if (!words.length) return true;
+				const text = [post.title, post.tema, post.text, post.notes].join(' ').toLowerCase();
+				return words.every((word) => text.includes(word));
+			})
+			.sort((a, b) => {
+				if (sort !== 'nyeste') {
+					const diff = (latest(b)?.[sort] ?? -1) - (latest(a)?.[sort] ?? -1);
+					if (diff) return diff;
+				}
+				return when(b).localeCompare(when(a));
+			});
 	});
 
-	function toggle(list: string[], value: string) {
-		return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+	const count = (key: PostStatus) => matching.filter((post) => post.status === key).length;
+	const groups = $derived(
+		GROUPS.filter((group) => !view || group.key === view).map((group) => ({
+			...group,
+			posts: matching.filter((post) => post.status === group.key)
+		}))
+	);
+	const filtering = $derived(!!tema || !!query.trim());
+
+	/** Views over time as an SVG polyline in a 100 × 28 box. */
+	function spark(post: Post) {
+		const list = [...(post.stats ?? [])].sort((a, b) => a.at.localeCompare(b.at));
+		if (list.length < 2) return '';
+		const times = list.map((item) => Date.parse(item.at));
+		const t0 = Math.min(...times);
+		const span = Math.max(...times) - t0 || 1;
+		const max = Math.max(...list.map((item) => item.views)) || 1;
+		return list.map((item, i) => `${((times[i] - t0) / span) * 100},${28 - (item.views / max) * 26}`).join(' ');
 	}
 
-	const filtering = $derived(!!query.trim() || pickedStatus.length > 0 || pickedTema.length > 0);
+	function gain(post: Post) {
+		const list = [...(post.stats ?? [])].sort((a, b) => b.at.localeCompare(a.at));
+		if (list.length < 2) return '';
+		const diff = list[0].views - list[1].views;
+		return diff > 0 ? `+${formatNumber(diff)} siden ${danishDate(list[1].at)}` : '';
+	}
 
-	function clearFilters() {
-		query = '';
-		pickedStatus = [];
-		pickedTema = [];
+	/** Body after the hook line, for the excerpt. */
+	function rest(text = '') {
+		return text.trim().split('\n').slice(1).join('\n').trim();
 	}
 
 	async function create() {
@@ -95,9 +133,9 @@
 		try {
 			const id = 'opslag-' + Date.now().toString(36);
 			await setDoc(doc(getDb(), POSTS, id), {
-				status: 'idé',
+				status: view === 'kladde' ? 'kladde' : 'idé',
 				title: 'Nyt opslag',
-				tema: '',
+				tema: tema,
 				afsender: 'eget',
 				text: '',
 				notes: '',
@@ -133,27 +171,17 @@
 
 <svelte:head><title>LinkedIn</title></svelte:head>
 
-<div class="w-page w-page-wide">
-	<PageHeader eyebrow="Samlinger" title="LinkedIn">
-		{#snippet actions()}
+<div class="w-page w-page-wide li-page">
+	<header class="li-head">
+		<h1 class="li-title">LinkedIn</h1>
+		<div class="li-head-actions">
+			<button type="button" class="w-quiet" aria-expanded={showGuide} onclick={() => (showGuide = !showGuide)}>Retningslinjer</button>
 			<button type="button" class="w-btn primary" onclick={create} disabled={busy || !linkedin.ready || !!linkedin.error}>Nyt opslag</button>
-		{/snippet}
-	</PageHeader>
-	<p class="w-note">{status}</p>
+		</div>
+	</header>
 
-	{#if linkedin.error}
-		<p class="w-note">{linkedin.error}</p>
-	{:else if !linkedin.ready}
-		<p class="w-note">Henter …</p>
-	{:else}
-		<p class="li-tally">
-			{#each STATUSES as value}
-				<span><strong>{counts[value]}</strong> {value === 'idé' ? 'idéer' : value === 'kladde' ? 'kladder' : 'publiceret'}</span>
-			{/each}
-		</p>
-
-		<details class="li-guide" open={editingGuide}>
-			<summary>Retningslinjer</summary>
+	{#if showGuide}
+		<section class="li-guide">
 			{#if editingGuide}
 				<form class="w-editor" onsubmit={saveGuide}>
 					<textarea class="w-area" bind:value={draftGuide} rows="16" aria-label="Retningslinjer (markdown)"></textarea>
@@ -166,114 +194,118 @@
 				<div class="w-prose li-guide-body">
 					{#if linkedin.guide}{@html renderMarkdown(linkedin.guide)}{:else}<p>Ingen retningslinjer endnu.</p>{/if}
 				</div>
-				<button
-					type="button"
-					class="w-quiet"
-					onclick={() => {
-						draftGuide = linkedin.guide;
-						editingGuide = true;
-					}}>Ret</button
-				>
-			{/if}
-		</details>
-
-		<div class="w-filters">
-			<input class="w-field w-search" type="search" bind:value={query} placeholder="Søg i opslagene" aria-label="Søg" />
-			<div class="w-filter-groups">
-				<div class="w-filter" role="group" aria-label="Sortér">
-					<span class="w-eyebrow">Sortér</span>
-					<div class="w-chips">
-						{#each SORTS as option}
-							<button type="button" class="w-chip" class:on={sort === option.key} aria-pressed={sort === option.key} onclick={() => (sort = option.key)}
-								>{option.label}</button
-							>
-						{/each}
-					</div>
+				<div class="w-actions">
+					<button
+						type="button"
+						class="w-quiet"
+						onclick={() => {
+							draftGuide = linkedin.guide;
+							editingGuide = true;
+						}}>Ret</button
+					>
+					<button type="button" class="w-link" onclick={() => (showGuide = false)}>Luk</button>
 				</div>
-				{#if statuses.length}
-					<div class="w-filter" role="group" aria-label="Status">
-						<span class="w-eyebrow">Status</span>
-						<div class="w-chips">
-							{#each statuses as value}
-								<button
-									type="button"
-									class="w-chip"
-									class:on={pickedStatus.includes(value)}
-									aria-pressed={pickedStatus.includes(value)}
-									onclick={() => (pickedStatus = toggle(pickedStatus, value))}>{value}</button
-								>
-							{/each}
-						</div>
-					</div>
-				{/if}
-				{#if temaer.length}
-					<div class="w-filter" role="group" aria-label="Tema">
-						<span class="w-eyebrow">Tema</span>
-						<div class="w-chips">
-							{#each temaer as value}
-								<button
-									type="button"
-									class="w-chip"
-									class:on={pickedTema.includes(value)}
-									aria-pressed={pickedTema.includes(value)}
-									onclick={() => (pickedTema = toggle(pickedTema, value))}>{value}</button
-								>
-							{/each}
-						</div>
-					</div>
-				{/if}
-			</div>
-			<p class="w-meta w-count">
-				{shown.length === linkedin.posts.length ? `${shown.length} opslag` : `${shown.length} af ${linkedin.posts.length} opslag`}
-				{#if filtering}<button type="button" class="w-link" onclick={clearFilters}>Nulstil</button>{/if}
-			</p>
-		</div>
+			{/if}
+		</section>
+	{/if}
 
-		{#if shown.length}
-			<ul class="w-cards li-cards">
-				{#each shown as post (post.id)}
-					{@const reading = latest(post)}
-					{@const words = wordCount(post.text)}
-					<li>
-						<a class="w-card li-card" href="/work/linkedin/{post.id}">
-							{#if reading}
-								<span class="li-panel li-panel-stats">
-									<span class="li-stat li-stat-main" class:lead={sort === 'views' || sort === 'nyeste'}>
-										<span class="li-num">{formatNumber(reading.views)}</span><span class="li-unit">visninger</span>
-									</span>
-									<span class="li-stat-row">
-										<span class="li-stat" class:lead={sort === 'reactions'}
-											><span class="li-num">{formatNumber(reading.reactions)}</span><span class="li-unit">reaktioner</span></span
-										>
-										<span class="li-stat" class:lead={sort === 'comments'}
-											><span class="li-num">{formatNumber(reading.comments)}</span><span class="li-unit">kommentarer</span></span
-										>
-									</span>
-									<span class="li-read">Aflæst {danishDate(reading.at)}</span>
-								</span>
-							{:else}
-								<span class="li-panel li-panel-text">
-									{#if post.text}
-										<span class="li-first">{firstLine(post.text)}</span>
-										<span class="li-words" class:off={words < WORDS_MIN || words > WORDS_MAX}>{words} ord · mål {WORDS_MIN}–{WORDS_MAX}</span>
-									{:else}
-										<span class="li-first li-empty-text">Ingen tekst endnu</span>
-									{/if}
-								</span>
-							{/if}
-							<span class="w-card-top">
-								<Status value={post.status} />
-								{#if post.publishedAt}<span class="w-meta">{danishDate(post.publishedAt)}</span>{/if}
-								{#if post.afsender === 'delt'}<span class="w-meta">delt</span>{/if}
-							</span>
-							<span class="w-card-title">{post.title || 'Uden titel'}</span>
-							{#if post.tema}<span class="w-card-tags">{post.tema}</span>{/if}
-						</a>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<Empty text={linkedin.posts.length ? 'Ingen opslag passer på filteret.' : 'Ingen opslag endnu.'} />
-		{/if}
+	<div class="li-bar">
+		<nav class="li-tabs" aria-label="Status">
+			<button type="button" class:on={!view} aria-pressed={!view} onclick={() => (view = '')}>Alle <span>{matching.length}</span></button>
+			{#each GROUPS as group}
+				<button type="button" class:on={view === group.key} aria-pressed={view === group.key} onclick={() => (view = group.key)}
+					>{group.label} <span>{count(group.key)}</span></button
+				>
+			{/each}
+		</nav>
+		<div class="li-controls">
+			<select class="li-select" bind:value={tema} aria-label="Tema">
+				<option value="">Alle temaer</option>
+				{#each temaer as value}<option {value}>{value}</option>{/each}
+			</select>
+			<select class="li-select" bind:value={sort} aria-label="Sortér">
+				{#each SORTS as option}<option value={option.key}>{option.label}</option>{/each}
+			</select>
+			<input class="li-search" type="search" bind:value={query} placeholder="Søg" aria-label="Søg" />
+			{#if filtering}<button type="button" class="w-link li-reset" onclick={() => ((tema = ''), (query = ''))}>Nulstil</button>{/if}
+		</div>
+	</div>
+	<p class="w-note">{status}</p>
+
+	{#if linkedin.error}
+		<p class="w-note">{linkedin.error}</p>
+	{:else if !linkedin.ready}
+		<p class="w-note">Henter …</p>
+	{:else if !matching.length}
+		<Empty text={linkedin.posts.length ? 'Ingen opslag passer på filteret.' : 'Ingen opslag endnu.'} />
+	{:else}
+		{#each groups as group (group.key)}
+			{#if group.posts.length || view}
+				<section class="li-group" data-status={group.key}>
+					{#if !view}<h2 class="li-group-title">{group.label} <span>{group.posts.length}</span></h2>{/if}
+					{#if !group.posts.length}
+						<Empty text="Ingen her endnu." />
+					{:else if group.key === 'publiceret'}
+						<ul class="li-feed">
+							{#each group.posts as post (post.id)}
+								{@const reading = latest(post)}
+								{@const line = spark(post)}
+								<li>
+									<a class="li-post" href="/work/linkedin/{post.id}">
+										<span class="li-post-meta">
+											{#if post.publishedAt}<span>{danishDate(post.publishedAt)}</span>{/if}
+											{#if post.tema}<span>{post.tema}</span>{/if}
+											{#if post.afsender === 'delt'}<span>delt</span>{/if}
+										</span>
+										<span class="li-hook">{firstLine(post.text) || post.title || 'Uden titel'}</span>
+										{#if rest(post.text)}<span class="li-excerpt">{rest(post.text)}</span>{/if}
+										<span class="li-stats">
+											{#if reading}
+												<span class="li-big" class:lead={sort === 'views' || sort === 'nyeste'}
+													><b>{formatNumber(reading.views)}</b> visninger</span
+												>
+												<span class:lead={sort === 'reactions'}><b>{formatNumber(reading.reactions)}</b> reaktioner</span>
+												<span class:lead={sort === 'comments'}><b>{formatNumber(reading.comments)}</b> kommentarer</span>
+												{#if line}
+													<svg class="li-spark" viewBox="-2 -2 104 32" preserveAspectRatio="none" aria-hidden="true">
+														<polyline points={line} />
+													</svg>
+												{/if}
+											{:else}
+												<span class="li-nostats">Ingen stats endnu</span>
+											{/if}
+										</span>
+										{#if gain(post)}<span class="li-gain">{gain(post)}</span>{/if}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					{:else}
+						<ul class="li-notes">
+							{#each group.posts as post (post.id)}
+								{@const words = wordCount(post.text)}
+								<li>
+									<a class="li-note" href="/work/linkedin/{post.id}">
+										{#if post.tema}<span class="li-note-tema">{post.tema}</span>{/if}
+										<span class="li-note-title">{post.title || 'Uden titel'}</span>
+										{#if post.text}
+											<span class="li-note-excerpt">{firstLine(post.text)}</span>
+										{:else if post.notes}
+											<span class="li-note-excerpt">{post.notes.replace(/[#*>«»]/g, '')}</span>
+										{/if}
+										{#if words}
+											<span class="li-meter" class:ok={words >= WORDS_MIN && words <= WORDS_MAX} class:over={words > WORDS_MAX}>
+												<span class="li-meter-bar"><span style="width: {Math.min(100, (words / WORDS_MAX) * 100)}%"></span></span>
+												<span>{words} ord</span>
+											</span>
+										{/if}
+									</a>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</section>
+			{/if}
+		{/each}
 	{/if}
 </div>
