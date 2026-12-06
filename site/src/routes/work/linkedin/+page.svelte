@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { authState } from '$lib/auth.svelte';
 	import { goto, replaceState } from '$app/navigation';
-	import { page } from '$app/state';
 	import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
 	import { renderMarkdown } from '$lib/vidensbank.svelte';
@@ -35,8 +34,10 @@
 		{ key: 'idé', label: 'Idéer' }
 	];
 
-	// Filters live in the URL, so they survive the way back from a post.
-	const params = page.url.searchParams;
+	// Filters live in the URL and in sessionStorage, so they survive the way back from a post
+	// and a click on LinkedIn in the menu. Read from location: page.url does not follow replaceState.
+	const KEY = 'li-filters';
+	const params = new URLSearchParams(location.search || sessionStorage.getItem(KEY) || '');
 	let view = $state<'' | PostStatus>((STATUSES as readonly string[]).includes(params.get('status') ?? '') ? (params.get('status') as PostStatus) : '');
 	let tema = $state(params.get('tema') ?? '');
 	let sort = $state<Sort>(SORTS.some((item) => item.key === params.get('sort')) ? (params.get('sort') as Sort) : 'nyeste');
@@ -61,6 +62,7 @@
 		set('tema', tema);
 		set('sort', sort === 'nyeste' ? '' : sort);
 		set('q', query.trim());
+		sessionStorage.setItem(KEY, url.search);
 		if (url.href !== location.href) replaceState(url, {});
 	});
 
