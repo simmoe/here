@@ -1855,3 +1855,276 @@ p.w-prose {
 		font-size: 1.0625rem;
 	}
 }
+
+/* ---------- LinkedIn (/work/linkedin) ---------- */
+.w-status[data-status='kladde']::before {
+	background: var(--accent);
+}
+
+.w-status[data-status='publiceret']::before {
+	background: #2f9e62;
+}
+
+.li-tally {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 2rem;
+	margin-top: 1.5rem;
+	color: var(--ink-soft);
+	font-size: var(--ui-size);
+}
+
+.li-tally strong {
+	color: var(--ink);
+	font-size: var(--title-size);
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	margin-right: 0.2rem;
+}
+
+.li-guide {
+	margin-top: 2rem;
+	padding: 0.9rem 0;
+	border-top: 1px solid var(--rule);
+	border-bottom: 1px solid var(--rule);
+}
+
+.li-guide summary {
+	cursor: pointer;
+	color: var(--ink-soft);
+	font-size: var(--label-size);
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	list-style: none;
+}
+
+.li-guide summary::-webkit-details-marker {
+	display: none;
+}
+
+.li-guide summary::after {
+	content: ' +';
+}
+
+.li-guide[open] summary::after {
+	content: ' –';
+}
+
+.li-guide summary:hover {
+	color: var(--ink);
+}
+
+.li-guide-body {
+	max-width: 46rem;
+	margin: 1.25rem 0 0.75rem;
+	columns: 2 20rem;
+	column-gap: 3rem;
+}
+
+.li-guide-body > * {
+	break-inside: avoid;
+}
+
+.li-guide .w-editor {
+	margin-top: 1rem;
+	max-width: 46rem;
+}
+
+.li-cards {
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.li-panel {
+	display: grid;
+	align-content: space-between;
+	gap: 1rem;
+	min-height: 10.5rem;
+	box-sizing: border-box;
+	padding: 1.25rem 1.35rem;
+	border-radius: 14px;
+	background: var(--tint);
+	transition: background 200ms ease;
+}
+
+.li-card:hover .li-panel {
+	background: color-mix(in srgb, var(--accent) 7%, var(--tint));
+}
+
+.li-stat {
+	display: grid;
+	gap: 0.1rem;
+	color: var(--ink-soft);
+}
+
+.li-stat .li-num {
+	color: var(--ink);
+	font-size: 1.35rem;
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.li-stat-main .li-num {
+	font-size: 2.4rem;
+	letter-spacing: -0.035em;
+}
+
+.li-stat.lead .li-num {
+	color: var(--accent);
+}
+
+.li-unit {
+	font-size: var(--meta-size);
+	font-weight: 400;
+	letter-spacing: 0.02em;
+}
+
+.li-stat-row {
+	display: flex;
+	gap: 2rem;
+}
+
+.li-read {
+	color: var(--ink-faint);
+	font-size: var(--meta-size);
+	font-weight: 400;
+}
+
+.li-first {
+	color: var(--ink);
+	font-size: 1.0625rem;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-line-clamp: 4;
+	line-clamp: 4;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.li-first::before {
+	content: '«';
+	color: var(--ink-faint);
+}
+
+.li-first::after {
+	content: '»';
+	color: var(--ink-faint);
+}
+
+.li-first.li-empty-text {
+	color: var(--ink-faint);
+}
+
+.li-first.li-empty-text::before,
+.li-first.li-empty-text::after {
+	content: none;
+}
+
+.li-words {
+	color: #2f9e62;
+	font-size: var(--meta-size);
+	font-weight: 400;
+	letter-spacing: 0.02em;
+}
+
+.li-words.off {
+	color: var(--ink-faint);
+}
+
+.li-text {
+	margin-top: 1rem;
+	max-width: 36rem;
+	font-size: var(--body-size);
+	line-height: 1.65;
+	white-space: pre-wrap;
+}
+
+.li-text + .li-words {
+	margin-top: 0.85rem;
+}
+
+.w-editor .li-words {
+	margin-top: -0.25rem;
+}
+
+.work-shell .li-area {
+	line-height: 1.65;
+}
+
+.li-readings {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.li-reading-form {
+	gap: 1rem;
+}
+
+.li-reading-nums {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.li-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--ui-size);
+	font-variant-numeric: tabular-nums;
+}
+
+.li-table th {
+	padding: 0 0 0.4rem;
+	color: var(--ink-faint);
+	font-size: var(--meta-size);
+	font-weight: 400;
+	text-align: right;
+	letter-spacing: 0.02em;
+}
+
+.li-table th:first-child,
+.li-table td:first-child {
+	text-align: left;
+}
+
+.li-table td {
+	padding: 0.55rem 0 0.55rem 0.6rem;
+	border-top: 1px solid var(--rule);
+	text-align: right;
+	vertical-align: top;
+	white-space: nowrap;
+}
+
+.li-table td:first-child {
+	padding-left: 0;
+	color: var(--ink-soft);
+	font-size: var(--meta-size);
+	white-space: normal;
+}
+
+.li-table tr.first td:not(:first-child) {
+	font-weight: 400;
+}
+
+.li-table small {
+	display: block;
+	color: #2f9e62;
+	font-size: 0.6875rem;
+}
+
+.li-table .w-icon {
+	opacity: 0;
+}
+
+.li-table tr:hover .w-icon,
+.li-table .w-icon:focus-visible {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.li-table .w-icon {
+		opacity: 1;
+	}
+}

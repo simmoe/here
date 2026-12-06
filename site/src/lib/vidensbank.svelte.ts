@@ -10,6 +10,8 @@ export type Bank = {
 	title?: string;
 	intro?: string;
 	order?: number;
+	/** Archived banks stay in Firestore but are not listed (LinkedIn moved to /work/linkedin). */
+	archived?: boolean;
 	sections?: Section[];
 	updatedAt?: { seconds?: number };
 };
@@ -27,6 +29,7 @@ class Vidensbank {
 			(snap) => {
 				this.banks = snap.docs
 					.map((item) => ({ id: item.id, ...item.data() }) as Bank)
+					.filter((item) => !item.archived)
 					.sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || (a.title ?? '').localeCompare(b.title ?? '', 'da'));
 				this.ready = true;
 				this.error = '';

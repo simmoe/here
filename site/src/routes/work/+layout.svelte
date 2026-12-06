@@ -18,6 +18,7 @@
 	const tools = [
 		{ href: '/work/vidensbank', label: 'Vidensbank' },
 		{ href: '/work/ideer', label: 'Idéer' },
+		{ href: '/work/linkedin', label: 'LinkedIn' },
 		{ href: '/work/skills', label: 'Skills' }
 	];
 

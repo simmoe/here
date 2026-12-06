@@ -6,6 +6,7 @@
 		{ href: '/work/dag', label: 'I dag', meta: 'Kalender, noter og opgaver' },
 		{ href: '/work/vidensbank', label: 'Vidensbank', meta: 'Samlet viden og positioner' },
 		{ href: '/work/ideer', label: 'Idéer', meta: 'Kort til forløb og stationer' },
+		{ href: '/work/linkedin', label: 'LinkedIn', meta: 'Idéer, kladder og opslag med stats' },
 		{ href: '/work/skills', label: 'Skills', meta: 'Hvad assistenten kan' }
 	];
 </script>
