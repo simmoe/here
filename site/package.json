@@ -9,7 +9,8 @@
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"deploy": "npm run build && npx -y firebase-tools@latest deploy --only hosting:here-2026 --project p5-firebase-eebc1 --non-interactive"
+		"deploy": "npm run build && npx -y firebase-tools@latest deploy --only hosting:here-2026 --project p5-firebase-eebc1 --non-interactive",
+		"system": "node scripts/import-system.mjs --write"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^3.0.8",

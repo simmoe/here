@@ -2540,3 +2540,26 @@ p.w-prose {
 .w-title .cms-field {
 	display: inline;
 }
+
+/* Tables in generated system pages: no frame, a rule under each row, scroll sideways when wide. */
+.w-prose table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+.w-prose th,
+.w-prose td {
+	padding: 0.55rem 1.1rem 0.55rem 0;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	text-align: left;
+	vertical-align: top;
+}
+.w-prose th {
+	font-weight: 500;
+	white-space: nowrap;
+}
+.w-prose td code {
+	white-space: nowrap;
+}

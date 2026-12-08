@@ -6,6 +6,7 @@
 	import { authState } from '$lib/auth.svelte';
 	import { workData } from '$lib/work.svelte';
 	import { vidensbank } from '$lib/vidensbank.svelte';
+	import { systemPages } from '$lib/system.svelte';
 	import './work.css';
 
 	let { children } = $props();
@@ -19,7 +20,8 @@
 		{ href: '/work/vidensbank', label: 'Vidensbank' },
 		{ href: '/work/ideer', label: 'Idéer' },
 		{ href: '/work/linkedin', label: 'LinkedIn' },
-		{ href: '/work/skills', label: 'Skills' }
+		{ href: '/work/skills', label: 'Skills' },
+		{ href: '/work/system', label: 'System' }
 	];
 
 	// The private area does not need the front page's delayed boot: log in straight away.
@@ -32,6 +34,10 @@
 	// The banks are listed under Vidensbank while one of its pages is open.
 	$effect(() => {
 		if (authState.isOwner && path.startsWith('/work/vidensbank')) vidensbank.listen();
+	});
+
+	$effect(() => {
+		if (authState.isOwner && path.startsWith('/work/system')) systemPages.listen();
 	});
 
 	$effect(() => {
@@ -70,6 +76,14 @@
 							{#each vidensbank.banks as bank}
 								{@const href = '/work/vidensbank/' + bank.id}
 								<li><a {href} class:active={path === href} aria-current={path === href ? 'page' : undefined}>{bank.title || bank.id}</a></li>
+							{/each}
+						</ul>
+					{/if}
+					{#if item.href === '/work/system' && within(item.href) && systemPages.pages.length}
+						<ul class="rail-sub" transition:slide={slideOpts}>
+							{#each systemPages.pages as sp}
+								{@const href = '/work/system/' + sp.id}
+								<li><a {href} class:active={path === href} aria-current={path === href ? 'page' : undefined}>{sp.title || sp.id}</a></li>
 							{/each}
 						</ul>
 					{/if}
