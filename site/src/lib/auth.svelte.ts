@@ -51,11 +51,11 @@ class AuthState {
 		this.busy = true;
 		this.error = '';
 		try {
-			const [{ GoogleAuthProvider, signInWithPopup }, { getFirebaseAuth }] = await Promise.all([
+			const [{ GoogleAuthProvider, browserPopupRedirectResolver, signInWithPopup }, { getFirebaseAuth }] = await Promise.all([
 				import('firebase/auth'),
 				import('./firebase/client')
 			]);
-			await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider());
+			await signInWithPopup(getFirebaseAuth(), new GoogleAuthProvider(), browserPopupRedirectResolver);
 		} catch (error) {
 			console.error(error);
 			this.error = codeOf(error);
@@ -74,7 +74,7 @@ class AuthState {
 		if (!interactive || this.busy) return '';
 		this.busy = true;
 		try {
-			const [{ GoogleAuthProvider, signInWithPopup }, { getFirebaseAuth }] = await Promise.all([
+			const [{ GoogleAuthProvider, browserPopupRedirectResolver, signInWithPopup }, { getFirebaseAuth }] = await Promise.all([
 				import('firebase/auth'),
 				import('./firebase/client')
 			]);
@@ -85,7 +85,7 @@ class AuthState {
 				prompt: 'consent',
 				include_granted_scopes: 'true'
 			});
-			const result = await signInWithPopup(getFirebaseAuth(), provider);
+			const result = await signInWithPopup(getFirebaseAuth(), provider, browserPopupRedirectResolver);
 			return keepGoogleToken(this, result, GoogleAuthProvider);
 		} catch (error) {
 			console.error(error);
