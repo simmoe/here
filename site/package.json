@@ -21,7 +21,7 @@
 		"vite": "^6.0.7"
 	},
 	"dependencies": {
-		"@simmoe/svelte-cms": "github:simmoe/svelte-cms#v1.2.2",
+		"@simmoe/svelte-cms": "github:simmoe/svelte-cms#v1.2.3",
 		"firebase": "^12.17.1"
 	}
 }
