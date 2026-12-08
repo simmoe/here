@@ -4,7 +4,7 @@
 
 	const cards: Card[] = [
 		{ x: 24, y: 24, w: 300, h: 84, title: 'Regler og arbejdsgange', body: 'CLAUDE.md, skills, Firebase-regler', fill: '#e8f0f9', href: '/work/system/arbejdsgange' },
-		{ x: 356, y: 24, w: 300, h: 84, title: 'Pædagogik', body: 'guides/paedagogik: tekst, tabeller, figurer', fill: '#fdf6dc', href: '/work/system/paedagogik' },
+		{ x: 356, y: 24, w: 300, h: 84, title: 'Pædagogik', body: 'elevtekst: tekst, tabeller, figurer', fill: '#fdf6dc', href: '/work/system/elevtekst' },
 		{ x: 190, y: 150, w: 300, h: 84, title: 'svelte-cms', body: 'redigerbar tekst, egen version pr. site', fill: '#e6f4ea', href: '/work/system/sites' },
 		{ x: 24, y: 276, w: 146, h: 84, title: 'Informatik C', body: 'informatik-c-2026', fill: '#fbe9ec', href: '/work/system/sites' },
 		{ x: 182, y: 276, w: 146, h: 84, title: 'Teknikfag DDU', body: 'teknikfag-ddu', fill: '#fbe9ec', href: '/work/system/sites' },
