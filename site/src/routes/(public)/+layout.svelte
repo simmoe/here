@@ -65,7 +65,7 @@
 			<div class="burger-icon">≡</div>
 			<div class="sidebar">
 				<a class="menu-link home-logo" class:active={path === '/'} href="/">
-					<img src="/assets/moelogo.png" alt="Hjem" />
+					<img src="/assets/moelogo-288.png" alt="Hjem" />
 					<span>Hjem</span>
 				</a>
 				<a class="menu-link" class:active={path === '/cv'} href="/cv">CV</a>
@@ -79,7 +79,7 @@
 			disabled={authState.busy}
 			onclick={() => enterWork()}
 		>
-			<img src="/assets/moelogo.png" alt="" width="36" height="36" />
+			<img src="/assets/moelogo-288.png" alt="" width="36" height="36" />
 		</button>
 	{/if}
 	{@render children()}

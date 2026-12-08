@@ -93,12 +93,12 @@
 
 {#if !authState.ready}
 	<div class="work-gate">
-		<img src="/assets/moelogo.png" alt="" width="72" height="72" />
+		<img src="/assets/moelogo-288.png" alt="" width="72" height="72" />
 	</div>
 {:else if !authState.isOwner}
 	<div class="work-gate">
 		<button type="button" class="work-gate-logo" onclick={() => authState.login()} aria-label="Log ind" disabled={authState.busy}>
-			<img src="/assets/moelogo.png" alt="" width="72" height="72" />
+			<img src="/assets/moelogo-288.png" alt="" width="72" height="72" />
 		</button>
 		{#if authState.error}
 			<p class="status">{authState.error}</p>
