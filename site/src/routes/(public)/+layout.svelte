@@ -11,16 +11,6 @@
 	const printing = $derived(page.url.pathname.startsWith('/print'));
 	const path = $derived(page.url.pathname);
 
-	$effect(() => {
-		if (!authState.isOwner || !shell) return;
-		let stop = () => {};
-		void import('$lib/edit').then(({ enableOwnerEditing }) => {
-			if (!authState.isOwner || !shell) return;
-			stop = enableOwnerEditing(shell);
-		});
-		return () => stop();
-	});
-
 	async function enterWork() {
 		if (authState.isOwner) {
 			await goto('/work');

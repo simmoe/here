@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { Editable } from '@simmoe/svelte-cms';
 	import { publicData, type Application } from '$lib/public.svelte';
+	import { saveField } from '$lib/edit';
 
 	let selected = $state('');
 
@@ -9,9 +11,28 @@
 		if (!selected && publicData.applications[0]) selected = publicData.applications[0].id;
 	});
 
-	function paragraphs(item: Application) {
-		return (item.content || []).filter((line) => line !== '---');
+	/** The letter is edited as plain text; a blank line separates paragraphs. */
+	function letterText(item: Application) {
+		return (item.content || []).filter((line) => line !== '---').join('\n\n');
 	}
+
+	/** Saves one field of the application and keeps it on the page (the public data is read once). */
+	async function save(item: Application, field: string, value: unknown) {
+		await saveField('here_applications', item.id, field, value);
+		const [head, tail] = field.split('.');
+		publicData.applications = publicData.applications.map((entry) => {
+			if (entry.id !== item.id) return entry;
+			if (!tail) return { ...entry, [head]: value };
+			return { ...entry, [head]: { ...((entry as Record<string, any>)[head] ?? {}), [tail]: value } };
+		});
+	}
+
+	const saveLetter = (item: Application, text: string) =>
+		save(
+			item,
+			'content',
+			text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean)
+		);
 </script>
 
 <svelte:head><title>Ansøgning</title></svelte:head>
@@ -39,21 +60,17 @@
 						<p class="sender-phone">{publicData.contact.phone}</p>
 					</div>
 					<div class="recipient-info">
-						<p class="recipient-company" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="recipient.company">{app.recipient?.company}</p>
-						<p class="recipient-attn" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="recipient.attn">{app.recipient?.attn}</p>
-						<p class="recipient-address" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="recipient.address">{app.recipient?.address}</p>
-						<p class="recipient-zip" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="recipient.zip">{app.recipient?.zip}</p>
+						<p class="recipient-company"><Editable inline format="plain" value={app.recipient?.company ?? ''} onsave={(text) => save(app, 'recipient.company', text)} /></p>
+						<p class="recipient-attn"><Editable inline format="plain" value={app.recipient?.attn ?? ''} onsave={(text) => save(app, 'recipient.attn', text)} /></p>
+						<p class="recipient-address"><Editable inline format="plain" value={app.recipient?.address ?? ''} onsave={(text) => save(app, 'recipient.address', text)} /></p>
+						<p class="recipient-zip"><Editable inline format="plain" value={app.recipient?.zip ?? ''} onsave={(text) => save(app, 'recipient.zip', text)} /></p>
 					</div>
 				</header>
 				<main class="letter-content">
-					<p class="letter-meta date" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="date">{app.date}</p>
-					<h1 class="letter-title" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="title">{app.title}</h1>
+					<p class="letter-meta date"><Editable inline format="plain" value={app.date ?? ''} onsave={(text) => save(app, 'date', text)} /></p>
+					<h1 class="letter-title"><Editable inline format="plain" value={app.title ?? ''} onsave={(text) => save(app, 'title', text)} /></h1>
 					<div class="letter-body">
-						<div class="editable-content" data-edit-collection="here_applications" data-edit-doc={app.id} data-edit-field="content" data-edit-array="true">
-							{#each paragraphs(app) as paragraph}
-								<p>{paragraph}</p>
-							{/each}
-						</div>
+						<Editable format="plain" value={letterText(app)} class="editable-content letter-text" onsave={(text) => saveLetter(app, text)} />
 						{#if app.useSignature && publicData.contact.signature}
 							<img class="signature-img" src={publicData.contact.signature} alt="" />
 						{/if}

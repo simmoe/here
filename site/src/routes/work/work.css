@@ -2411,3 +2411,132 @@ p.w-prose {
 		font-size: 1rem;
 	}
 }
+
+/* ---------- Click-to-edit facts (status, tags, dates) ---------- */
+.work-shell .w-inline {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	letter-spacing: inherit;
+	appearance: none;
+	cursor: pointer;
+	transition: box-shadow 0.15s;
+}
+
+.work-shell .w-inline:hover {
+	box-shadow: 0 0 0 4px var(--cms-hover, rgba(127, 127, 127, 0.12));
+}
+
+.work-shell .w-inline:focus {
+	outline: none;
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent);
+	cursor: text;
+}
+
+.work-shell .w-inline::placeholder {
+	color: var(--ink-faint);
+	opacity: 1;
+}
+
+.w-pick-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+
+.work-shell button.w-pick {
+	padding: 0.1rem 0.45rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: none;
+	opacity: 0.45;
+	cursor: pointer;
+	transition: opacity 0.15s, border-color 0.15s;
+}
+
+.work-shell button.w-pick:hover,
+.work-shell button.w-pick.on {
+	opacity: 1;
+}
+
+.work-shell button.w-pick.on {
+	border-color: var(--rule);
+}
+
+.li-link {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.li-link a {
+	text-decoration: none;
+}
+
+.work-shell .li-new input {
+	width: 100%;
+	max-width: 4.5rem;
+	padding: 0;
+	border: 0;
+	border-bottom: 1px solid var(--rule);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	appearance: textfield;
+}
+
+.work-shell .li-new input::placeholder {
+	color: var(--ink-faint);
+	opacity: 1;
+}
+
+.work-shell .li-new input:focus {
+	outline: none;
+	border-color: var(--accent);
+}
+
+.li-new td:first-child {
+	color: var(--ink-faint);
+}
+
+.w-tag-edit {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.work-shell .w-tag-edit .w-tag-add {
+	display: inline-block;
+	width: 6rem;
+	flex: 1 0 5rem;
+}
+
+.w-figures figure {
+	position: relative;
+}
+
+.w-figure-tools {
+	position: absolute;
+	top: 0.5rem;
+	right: 0.5rem;
+	padding: 0.1rem 0.6rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--bg) 88%, transparent);
+	backdrop-filter: blur(6px);
+}
+
+.w-figures figure:hover .w-figure-tools {
+	opacity: 1;
+}
+
+/* Editable fields inside headings take the heading's own type. */
+.w-doc-section-head h2 .cms-field,
+.w-title .cms-field {
+	display: inline;
+}

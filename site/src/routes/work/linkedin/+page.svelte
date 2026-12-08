@@ -3,7 +3,7 @@
 	import { goto, replaceState } from '$app/navigation';
 	import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 	import { getDb } from '$lib/firebase/client';
-	import { renderMarkdown } from '$lib/vidensbank.svelte';
+	import { Editable } from '@simmoe/svelte-cms';
 	import {
 		GUIDE_ID,
 		POSTS,
@@ -44,8 +44,6 @@
 	let query = $state(params.get('q') ?? '');
 
 	let showGuide = $state(false);
-	let editingGuide = $state(false);
-	let draftGuide = $state('');
 	let status = $state('');
 	let busy = $state(false);
 
@@ -156,17 +154,12 @@
 		}
 	}
 
-	async function saveGuide(event: SubmitEvent) {
-		event.preventDefault();
-		busy = true;
+	async function saveGuide(body: string) {
 		try {
-			await setDoc(doc(getDb(), POSTS, GUIDE_ID), { body: draftGuide.trimEnd(), updatedAt: serverTimestamp() });
-			editingGuide = false;
+			await setDoc(doc(getDb(), POSTS, GUIDE_ID), { body, updatedAt: serverTimestamp() });
 		} catch (error) {
 			console.error(error);
-			status = 'Kunne ikke gemme retningslinjerne.';
-		} finally {
-			busy = false;
+			throw new Error('Kunne ikke gemme retningslinjerne.');
 		}
 	}
 </script>
@@ -184,30 +177,8 @@
 
 	{#if showGuide}
 		<section class="li-guide">
-			{#if editingGuide}
-				<form class="w-editor" onsubmit={saveGuide}>
-					<textarea class="w-area" bind:value={draftGuide} rows="16" aria-label="Retningslinjer (markdown)"></textarea>
-					<div class="w-actions">
-						<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
-						<button type="button" class="w-link" onclick={() => (editingGuide = false)}>Annuller</button>
-					</div>
-				</form>
-			{:else}
-				<div class="w-prose li-guide-body">
-					{#if linkedin.guide}{@html renderMarkdown(linkedin.guide)}{:else}<p>Ingen retningslinjer endnu.</p>{/if}
-				</div>
-				<div class="w-actions">
-					<button
-						type="button"
-						class="w-quiet"
-						onclick={() => {
-							draftGuide = linkedin.guide;
-							editingGuide = true;
-						}}>Ret</button
-					>
-					<button type="button" class="w-link" onclick={() => (showGuide = false)}>Luk</button>
-				</div>
-			{/if}
+			<Editable value={linkedin.guide} placeholder="Ingen retningslinjer endnu." class="w-prose li-guide-body" onsave={saveGuide} />
+			<div class="w-actions"><button type="button" class="w-link" onclick={() => (showGuide = false)}>Luk</button></div>
 		</section>
 	{/if}
 

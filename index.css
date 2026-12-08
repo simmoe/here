@@ -1911,3 +1911,11 @@ h1 {
 }
 
 
+
+/* The letter body is plain text (svelte-cms), a blank line between paragraphs. */
+.editable-content.letter-text,
+.editable-content.letter-text textarea {
+    line-height: 1.6;
+    text-align: left;
+    font-size: 1.2rem;
+}

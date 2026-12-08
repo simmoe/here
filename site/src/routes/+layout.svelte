@@ -2,8 +2,12 @@
 	import { onMount } from 'svelte';
 	import { authState } from '$lib/auth.svelte';
 	import { publicData } from '$lib/public.svelte';
+	import { provideCms } from '@simmoe/svelte-cms';
 
 	let { children } = $props();
+
+	// Every editable text on the site is a controlled field: the page reads and saves its own documents.
+	provideCms({ isOwner: () => authState.isOwner });
 
 	onMount(() => {
 		// Seeded snapshot paints first. Firebase (~670KB) waits so it does not fight the first paint.

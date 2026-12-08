@@ -5,8 +5,9 @@
 	import { deleteDoc, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 	import { deleteObject, ref, uploadBytes } from 'firebase/storage';
 	import { getDb } from '$lib/firebase/client';
-	import { newSectionId, renderMarkdown, type Section } from '$lib/vidensbank.svelte';
-	import { CARDS, STATUSES, cardStorage, ideer, prepareImage, type CardImage, type Status } from '$lib/ideer.svelte';
+	import { Editable } from '@simmoe/svelte-cms';
+	import { newSectionId, type Section } from '$lib/vidensbank.svelte';
+	import { CARDS, STATUSES, cardStorage, ideer, prepareImage, type CardImage, type Tags } from '$lib/ideer.svelte';
 	import IdeaImage from '$lib/IdeaImage.svelte';
 	import PageHeader from '$lib/work/PageHeader.svelte';
 	import Empty from '$lib/work/Empty.svelte';
@@ -17,125 +18,72 @@
 	const sections = $derived(card?.sections ?? []);
 	const images = $derived(card?.images ?? []);
 
-	/** '' = nothing open, 'head', 'tags', 'images', a section id, or 'new'. */
-	let editing = $state(page.url.searchParams.get('ny') ? 'head' : '');
-	let draftTitle = $state('');
-	let draftBody = $state('');
-	let draftFag = $state<string[]>([]);
-	let draftTek = $state<string[]>([]);
-	let draftModuler = $state('');
-	let draftNiveau = $state('');
-	let draftStatus = $state<Status>('idé');
 	let newFag = $state('');
 	let newTek = $state('');
-	let captions = $state<Record<string, string>>({});
 	let status = $state('');
 	let busy = $state(false);
-	let seededNew = false;
 
 	// Wait for the owner's login before reading: an early read is denied and not retried.
 	$effect(() => {
 		if (authState.isOwner) ideer.listen();
 	});
 
-	// A card opened with ?ny=1 starts with the title form filled in.
-	$effect(() => {
-		if (card && editing === 'head' && !seededNew) {
-			seededNew = true;
-			draftTitle = card.title ?? '';
-			draftBody = card.summary ?? '';
-		}
-	});
-
-	function open(key: string, title = '', body = '') {
-		editing = key;
-		draftTitle = title;
-		draftBody = body;
-		status = '';
-	}
-
-	function openTags() {
-		const tags = card?.tags ?? {};
-		draftFag = [...(tags.fag ?? [])];
-		draftTek = [...(tags.teknologi ?? [])];
-		draftModuler = tags.moduler ?? '';
-		draftNiveau = tags.niveau ?? '';
-		draftStatus = tags.status ?? 'idé';
-		newFag = '';
-		newTek = '';
-		open('tags');
-	}
-
-	function openImages() {
-		captions = Object.fromEntries(images.map((image) => [image.path, image.caption ?? '']));
-		open('images');
-	}
-
-	function close() {
-		editing = '';
-		draftTitle = '';
-		draftBody = '';
-	}
-
+	/** Saves fields on the card. Throws on failure, so an open editor keeps the text and shows the error. */
 	async function write(data: Record<string, unknown>) {
 		busy = true;
 		status = '';
 		try {
 			await updateDoc(doc(getDb(), CARDS, id), { ...data, updatedAt: serverTimestamp() });
-			return true;
 		} catch (error) {
 			console.error(error);
-			status = 'Kunne ikke gemme. Teksten står stadig i feltet.';
-			return false;
+			status = 'Kunne ikke gemme.';
+			throw new Error('Kunne ikke gemme.');
 		} finally {
 			busy = false;
 		}
 	}
 
-	async function saveHead(event: SubmitEvent) {
-		event.preventDefault();
-		if (await write({ title: draftTitle.trim() || card?.title || id, summary: draftBody.trim() })) close();
+	/** For controls that save on change: the error is shown in the status line. */
+	const quiet = (data: Record<string, unknown>) =>
+		write(data).then(
+			() => true,
+			() => false
+		);
+
+	function setTags(patch: Partial<Tags>) {
+		return quiet({ tags: { ...(card?.tags ?? {}), ...patch } });
 	}
 
-	function addTag(list: string[], value: string) {
-		const tag = value.trim();
-		return tag && !list.some((item) => item.toLowerCase() === tag.toLowerCase()) ? [...list, tag] : list;
-	}
-
-	function tagKey(event: KeyboardEvent, kind: 'fag' | 'tek') {
+	function addTag(event: KeyboardEvent, kind: 'fag' | 'teknologi') {
 		if (event.key !== 'Enter' && event.key !== ',') return;
 		event.preventDefault();
-		if (kind === 'fag') {
-			draftFag = addTag(draftFag, newFag);
-			newFag = '';
-		} else {
-			draftTek = addTag(draftTek, newTek);
-			newTek = '';
+		const input = kind === 'fag' ? newFag : newTek;
+		const tag = input.trim();
+		const list = card?.tags?.[kind] ?? [];
+		if (kind === 'fag') newFag = '';
+		else newTek = '';
+		if (!tag || list.some((item) => item.toLowerCase() === tag.toLowerCase())) return;
+		void setTags({ [kind]: [...list, tag] });
+	}
+
+	function removeTag(kind: 'fag' | 'teknologi', tag: string) {
+		void setTags({ [kind]: (card?.tags?.[kind] ?? []).filter((item) => item !== tag) });
+	}
+
+	function saveSection(sectionId: string, patch: Partial<Section>) {
+		return write({ sections: sections.map((item) => (item.id === sectionId ? { ...item, ...patch } : item)) });
+	}
+
+	async function addSection() {
+		const next: Section = { id: newSectionId(), title: '', body: '' };
+		if (await quiet({ sections: [...sections, next] })) {
+			requestAnimationFrame(() => document.getElementById(`s-${next.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
 		}
 	}
 
-	async function saveTags(event: SubmitEvent) {
-		event.preventDefault();
-		const tags = {
-			fag: addTag(draftFag, newFag),
-			teknologi: addTag(draftTek, newTek),
-			moduler: draftModuler.trim(),
-			niveau: draftNiveau.trim(),
-			status: draftStatus
-		};
-		if (await write({ tags })) close();
-	}
-
-	async function saveSection(event: SubmitEvent) {
-		event.preventDefault();
-		const next: Section = { id: editing === 'new' ? newSectionId() : editing, title: draftTitle.trim(), body: draftBody.trimEnd() };
-		const list = editing === 'new' ? [...sections, next] : sections.map((item) => (item.id === editing ? next : item));
-		if (await write({ sections: list })) close();
-	}
-
 	async function removeSection(section: Section) {
-		if (!confirm(`Slet sektionen «${section.title || 'uden titel'}»?`)) return;
-		if (await write({ sections: sections.filter((item) => item.id !== section.id) })) close();
+		if ((section.title || section.body) && !confirm(`Slet sektionen «${section.title || 'uden titel'}»?`)) return;
+		await quiet({ sections: sections.filter((item) => item.id !== section.id) });
 	}
 
 	function swap<T>(list: T[], index: number, step: number) {
@@ -148,7 +96,7 @@
 
 	async function moveSection(index: number, step: number) {
 		const list = swap(sections, index, step);
-		if (list) await write({ sections: list });
+		if (list) await quiet({ sections: list });
 	}
 
 	function safeName(name: string, type: string) {
@@ -176,34 +124,28 @@
 				added.push({ path, caption: '' });
 			}
 			busy = false;
-			if (await write({ images: [...images, ...added] })) status = '';
+			if (await quiet({ images: [...images, ...added] })) status = '';
 		} catch (error) {
 			console.error(error);
 			status = error instanceof Error && error.message.includes('»') ? error.message : 'Upload fejlede.';
-			if (added.length) await write({ images: [...images, ...added] });
+			if (added.length) await quiet({ images: [...images, ...added] });
 		} finally {
 			busy = false;
 		}
 	}
 
-	async function saveCaptions(event: SubmitEvent) {
-		event.preventDefault();
-		const list = images.map((image) => ({ path: image.path, caption: (captions[image.path] ?? image.caption ?? '').trim() }));
-		if (await write({ images: list })) close();
+	function saveCaption(path: string, caption: string) {
+		return write({ images: images.map((image) => (image.path === path ? { ...image, caption } : image)) });
 	}
 
 	async function moveImage(index: number, step: number) {
-		const list = swap(
-			images.map((image) => ({ ...image, caption: captions[image.path] ?? image.caption ?? '' })),
-			index,
-			step
-		);
-		if (list) await write({ images: list });
+		const list = swap(images, index, step);
+		if (list) await quiet({ images: list });
 	}
 
 	async function removeImage(image: CardImage) {
 		if (!confirm('Slet billedet?')) return;
-		if (!(await write({ images: images.filter((item) => item.path !== image.path) }))) return;
+		if (!(await quiet({ images: images.filter((item) => item.path !== image.path) }))) return;
 		try {
 			await deleteObject(ref(cardStorage(), image.path));
 		} catch (error) {
@@ -229,22 +171,20 @@
 
 <svelte:head><title>{card?.title || 'Idé'}</title></svelte:head>
 
-{#snippet sectionForm(submit: string, rows: number, onremove?: () => void)}
-	<form class="w-editor" onsubmit={saveSection}>
-		<input class="w-field w-field-heading" bind:value={draftTitle} placeholder="Overskrift" aria-label="Overskrift" required={editing === 'new'} />
-		<textarea class="w-area" bind:value={draftBody} {rows} placeholder="Tekst i markdown" aria-label="Tekst (markdown)"></textarea>
-		<div class="w-actions">
-			<button type="submit" class="w-btn primary" disabled={busy}>{submit}</button>
-			<button type="button" class="w-link" onclick={close}>Annuller</button>
-			{#if onremove}<button type="button" class="w-quiet w-push" onclick={onremove}>Slet sektion</button>{/if}
-		</div>
-	</form>
-{/snippet}
-
-{#snippet tagChips(list: string[], remove: (tag: string) => void)}
-	{#each list as tag}
-		<button type="button" class="w-chip on" onclick={() => remove(tag)} aria-label="Fjern {tag}">{tag} <span aria-hidden="true">×</span></button>
-	{/each}
+{#snippet tagRow(kind: 'fag' | 'teknologi', label: string)}
+	<div>
+		<dt>{label}</dt>
+		<dd class="w-tag-edit">
+			{#each card?.tags?.[kind] ?? [] as tag}
+				<button type="button" class="w-chip on" disabled={busy} onclick={() => removeTag(kind, tag)} aria-label="Fjern {tag}">{tag} <span aria-hidden="true">×</span></button>
+			{/each}
+			{#if kind === 'fag'}
+				<input class="w-inline w-tag-add" bind:value={newFag} onkeydown={(event) => addTag(event, 'fag')} placeholder="Tilføj" aria-label="Tilføj fag" />
+			{:else}
+				<input class="w-inline w-tag-add" bind:value={newTek} onkeydown={(event) => addTag(event, 'teknologi')} placeholder="Tilføj" aria-label="Tilføj teknologi" />
+			{/if}
+		</dd>
+	</div>
 {/snippet}
 
 <div class="w-page w-page-wide">
@@ -257,71 +197,42 @@
 	{:else}
 		<div class="w-doc w-doc-idea">
 			<div class="w-doc-head">
-				{#if editing === 'head'}
-					<a class="w-eyebrow w-eyebrow-link" href="/work/ideer">Idéer</a>
-					<form class="w-editor w-editor-head" onsubmit={saveHead}>
-						<input class="w-field w-field-title" bind:value={draftTitle} aria-label="Titel" placeholder="Titel" required />
-						<textarea class="w-area w-area-lede" bind:value={draftBody} rows="3" placeholder="Resumé på 1–2 linjer" aria-label="Resumé"></textarea>
-						<div class="w-actions">
-							<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
-							<button type="button" class="w-link" onclick={close}>Annuller</button>
-						</div>
-					</form>
-				{:else}
-					<PageHeader eyebrow="Idéer" eyebrowHref="/work/ideer" title={card.title || 'Uden titel'} lede={card.summary}>
-						{#snippet actions()}
-							<button type="button" class="w-quiet" onclick={() => open('head', card.title, card.summary)}>Ret</button>
-						{/snippet}
-					</PageHeader>
-				{/if}
+				<PageHeader eyebrow="Idéer" eyebrowHref="/work/ideer">
+					{#snippet heading()}
+						<Editable inline format="plain" value={card.title ?? ''} placeholder="Titel" onsave={(title) => write({ title })} />
+					{/snippet}
+					{#snippet ledeContent()}
+						<Editable format="plain" value={card.summary ?? ''} placeholder="Resumé på 1–2 linjer" onsave={(summary) => write({ summary })} />
+					{/snippet}
+				</PageHeader>
 			</div>
 
 			<aside class="w-aside">
-				{#if editing === 'tags'}
-					<form class="w-editor w-tag-form" onsubmit={saveTags}>
-						<p class="w-eyebrow">Om kortet</p>
-						<div class="w-fieldset">
-							<span class="w-field-label">Fag</span>
-							<div class="w-chips">
-								{@render tagChips(draftFag, (tag) => (draftFag = draftFag.filter((item) => item !== tag)))}
-							</div>
-							<input class="w-field" bind:value={newFag} onkeydown={(event) => tagKey(event, 'fag')} placeholder="Tilføj, Enter" aria-label="Tilføj fag" />
+				<div class="w-facts">
+					<div class="w-facts-head"><p class="w-eyebrow">Om kortet</p></div>
+					<dl>
+						<div>
+							<dt>Status</dt>
+							<dd class="w-pick-row">
+								{#each STATUSES as option}
+									<button type="button" class="w-pick" class:on={card.tags?.status === option} aria-pressed={card.tags?.status === option} disabled={busy} onclick={() => setTags({ status: option })}
+										><StatusDot value={option} /></button
+									>
+								{/each}
+							</dd>
 						</div>
-						<div class="w-fieldset">
-							<span class="w-field-label">Teknologi</span>
-							<div class="w-chips">
-								{@render tagChips(draftTek, (tag) => (draftTek = draftTek.filter((item) => item !== tag)))}
-							</div>
-							<input class="w-field" bind:value={newTek} onkeydown={(event) => tagKey(event, 'tek')} placeholder="Tilføj, Enter" aria-label="Tilføj teknologi" />
+						{@render tagRow('fag', 'Fag')}
+						{@render tagRow('teknologi', 'Teknologi')}
+						<div>
+							<dt>Moduler</dt>
+							<dd><input class="w-inline" value={card.tags?.moduler ?? ''} placeholder="fx 4–6" aria-label="Moduler" onchange={(e) => setTags({ moduler: e.currentTarget.value.trim() })} /></dd>
 						</div>
-						<label class="w-fieldset"><span class="w-field-label">Moduler</span><input class="w-field" bind:value={draftModuler} placeholder="fx 4–6" /></label>
-						<label class="w-fieldset"><span class="w-field-label">Niveau</span><input class="w-field" bind:value={draftNiveau} placeholder="fx 1.g" /></label>
-						<label class="w-fieldset">
-							<span class="w-field-label">Status</span>
-							<select class="w-field" bind:value={draftStatus}>
-								{#each STATUSES as option}<option value={option}>{option}</option>{/each}
-							</select>
-						</label>
-						<div class="w-actions">
-							<button type="submit" class="w-btn primary" disabled={busy}>Gem</button>
-							<button type="button" class="w-link" onclick={close}>Annuller</button>
+						<div>
+							<dt>Niveau</dt>
+							<dd><input class="w-inline" value={card.tags?.niveau ?? ''} placeholder="fx 1.g" aria-label="Niveau" onchange={(e) => setTags({ niveau: e.currentTarget.value.trim() })} /></dd>
 						</div>
-					</form>
-				{:else}
-					<div class="w-facts">
-						<div class="w-facts-head">
-							<p class="w-eyebrow">Om kortet</p>
-							<button type="button" class="w-quiet" onclick={openTags}>Ret</button>
-						</div>
-						<dl>
-							<div><dt>Status</dt><dd>{#if card.tags?.status}<StatusDot value={card.tags.status} />{:else}–{/if}</dd></div>
-							<div><dt>Fag</dt><dd>{card.tags?.fag?.join(' · ') || '–'}</dd></div>
-							<div><dt>Teknologi</dt><dd>{card.tags?.teknologi?.join(' · ') || '–'}</dd></div>
-							<div><dt>Moduler</dt><dd>{card.tags?.moduler || '–'}</dd></div>
-							<div><dt>Niveau</dt><dd>{card.tags?.niveau || '–'}</dd></div>
-						</dl>
-					</div>
-				{/if}
+					</dl>
+				</div>
 
 				{#if sections.length > 1}
 					<nav class="w-toc" aria-label="Sektioner">
@@ -344,37 +255,21 @@
 								Tilføj
 								<input type="file" accept="image/*,.svg" multiple onchange={upload} disabled={busy} />
 							</label>
-							{#if images.length && editing !== 'images'}
-								<button type="button" class="w-quiet" onclick={openImages}>Ret</button>
-							{/if}
 						</div>
 					</header>
-					{#if editing === 'images'}
-						<form class="w-editor" onsubmit={saveCaptions}>
-							{#each images as image, index (image.path)}
-								<div class="w-image-edit">
-									<span class="w-image-edit-thumb"><IdeaImage path={image.path} /></span>
-									<div class="w-image-edit-body">
-										<input class="w-field" bind:value={captions[image.path]} placeholder="Billedtekst" aria-label="Billedtekst" />
-										<div class="w-tools w-tools-on">
-											<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveImage(index, -1)}>↑</button>
-											<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === images.length - 1 || busy} onclick={() => moveImage(index, 1)}>↓</button>
-											<button type="button" class="w-quiet" disabled={busy} onclick={() => removeImage(image)}>Slet</button>
-										</div>
-									</div>
-								</div>
-							{/each}
-							<div class="w-actions">
-								<button type="submit" class="w-btn primary" disabled={busy}>Gem billedtekster</button>
-								<button type="button" class="w-link" onclick={close}>Luk</button>
-							</div>
-						</form>
-					{:else if images.length}
+					{#if images.length}
 						<div class="w-figures" class:single={images.length === 1}>
 							{#each images as image, index (image.path)}
 								<figure class:w-hero={index === 0}>
 									<div class="w-figure-frame"><IdeaImage path={image.path} alt={image.caption ?? ''} /></div>
-									{#if image.caption}<figcaption>{image.caption}</figcaption>{/if}
+									<div class="w-tools w-figure-tools">
+										<button type="button" class="w-icon" aria-label="Flyt frem" disabled={index === 0 || busy} onclick={() => moveImage(index, -1)}>↑</button>
+										<button type="button" class="w-icon" aria-label="Flyt tilbage" disabled={index === images.length - 1 || busy} onclick={() => moveImage(index, 1)}>↓</button>
+										<button type="button" class="w-icon" aria-label="Slet billedet" disabled={busy} onclick={() => removeImage(image)}>×</button>
+									</div>
+									<figcaption>
+										<Editable inline format="plain" value={image.caption ?? ''} placeholder="Billedtekst" onsave={(caption) => saveCaption(image.path, caption)} />
+									</figcaption>
 								</figure>
 							{/each}
 						</div>
@@ -385,30 +280,22 @@
 
 				{#each sections as section, index (section.id)}
 					<section class="w-doc-section" id="s-{section.id}">
-						{#if editing === section.id}
-							{@render sectionForm('Gem', 14, () => removeSection(section))}
-						{:else}
-							<header class="w-doc-section-head">
-								<h2>{section.title || 'Uden titel'}</h2>
-								<div class="w-tools">
-									<button type="button" class="w-quiet" onclick={() => open(section.id, section.title, section.body)}>Ret</button>
-									<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveSection(index, -1)}>↑</button>
-									<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => moveSection(index, 1)}>↓</button>
-								</div>
-							</header>
-							<div class="w-prose">{@html renderMarkdown(section.body)}</div>
-						{/if}
+						<header class="w-doc-section-head">
+							<h2><Editable inline format="plain" value={section.title} placeholder="Overskrift" onsave={(title) => saveSection(section.id, { title })} /></h2>
+							<div class="w-tools">
+								<button type="button" class="w-icon" aria-label="Flyt op" disabled={index === 0 || busy} onclick={() => moveSection(index, -1)}>↑</button>
+								<button type="button" class="w-icon" aria-label="Flyt ned" disabled={index === sections.length - 1 || busy} onclick={() => moveSection(index, 1)}>↓</button>
+								<button type="button" class="w-icon" aria-label="Slet sektion" disabled={busy} onclick={() => removeSection(section)}>×</button>
+							</div>
+						</header>
+						<Editable value={section.body} placeholder="Skriv …" class="w-prose" onsave={(body) => saveSection(section.id, { body })} />
 					</section>
 				{/each}
 
-				{#if editing === 'new'}
-					<section class="w-doc-section">{@render sectionForm('Tilføj', 10)}</section>
-				{:else}
-					<div class="w-actions w-doc-end">
-						<button type="button" class="w-btn" onclick={() => open('new')}>Ny sektion</button>
-						<button type="button" class="w-quiet w-push" disabled={busy} onclick={removeCard}>Slet kort</button>
-					</div>
-				{/if}
+				<div class="w-actions w-doc-end">
+					<button type="button" class="w-btn" disabled={busy} onclick={addSection}>Ny sektion</button>
+					<button type="button" class="w-quiet w-push" disabled={busy} onclick={removeCard}>Slet kort</button>
+				</div>
 				<p class="w-note">{status}</p>
 			</article>
 		</div>
