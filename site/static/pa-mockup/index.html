@@ -34,6 +34,12 @@ svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
 .bitem:hover b,.bitem.on b{text-decoration:underline;text-underline-offset:3px}
 .detail .prose{font-family:Fraunces,serif;font-size:17px;line-height:1.55;margin-top:14px}
 .detail .prose p{margin:0 0 10px}
+svg.wheel .trace{stroke:#AEB8C6;stroke-width:.55;opacity:.75;transition:stroke .12s,opacity .12s}
+svg.wheel .trace.need{stroke:#E59AB5}
+svg.wheel .trace.on{stroke:var(--ink);stroke-width:.9;opacity:1}
+svg.wheel .trace.need.on{stroke:var(--need)}
+svg.wheel .pad{fill:#fff;stroke:#97A2B2;stroke-width:.8}
+svg.wheel .pad.need{stroke:var(--need)}
 svg.wheel g.item{cursor:pointer;outline:none}
 svg.wheel .hit{outline:none}
 svg.wheel g.item:hover .co1,svg.wheel g.item.on .co1{text-decoration:underline}
@@ -231,8 +237,12 @@ function callouts(svg,list,c0={}){
         d+=` L${p1x},${p1y} A${rr},${rr} 0 ${span>180?1:0} ${bottom?1:0} ${p2x},${p2y}`;
       } else { const [p1x,p1y]=pol(R+22,c.a); d+=` L${p1x},${p1y}`; }
       const bx=-(R+34)-i*5; d+=` L${bx},${d.split(/[ ,LMA]+/).slice(-1)[0]} L${bx},${y} L${colx},${y}`;
-      el('path',{d,fill:'none',stroke,'stroke-width':1,'stroke-linejoin':'round',opacity:.55},svg);
-      el('circle',{cx:ax,cy:ay,r:3,fill:stroke,stroke:'#fff','stroke-width':1.5},svg);
+      // Traces sit underneath like a circuit board: hairline, pale, with small pads at the bends.
+      const tr=el('path',{d,class:'trace'+(c.need?' need':''),fill:'none','stroke-linejoin':'miter'},svg);
+      const vias=[pol(c.r,c.a)];
+      el('circle',{cx:ax,cy:ay,r:2.4,class:'pad'+(c.need?' need':'')},svg);
+      el('circle',{cx:colx,cy:y,r:1.6,class:'pad'+(c.need?' need':'')},svg);
+      if(c.ev) c.ev._tr=tr;
       const g=el('g',{class:'item',tabindex:0},svg);
       el('rect',{x:colx-250,y:y-16,width:252,height:34,fill:'transparent'},g);
       txt(g,colx-6,y-2,c.l1,'co1',null,'end'); txt(g,colx-6,y+13,c.l2,'co2',null,'end');
@@ -525,7 +535,7 @@ function showEv(ev,h){
   const svg=document.getElementById('wheel'), t1=document.getElementById('ct1'), t2=document.getElementById('ct2');
   if(!t1)return;
   if(!ev&&h==null&&SEL&&!SEL.brief) ev=SEL;
-  [...DAY,CONV_EV].forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
+  [...DAY,CONV_EV].forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._tr&&e._tr.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
   svg.classList.toggle('focus',!!ev);
   if(ev){t1.textContent=fmt(ev.s);t2.textContent=ev.t.length>24?ev.t.slice(0,23)+'…':ev.t}
   else if(h!=null){t1.textContent=fmt(h);t2.textContent='Ledig'}
