@@ -21,7 +21,9 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
 .page{max-width:none;margin:0;padding:18px 56px 24px}
 .layout{position:relative;margin-top:4px}
-.side{position:absolute;top:0;right:0;width:340px;z-index:2;padding-top:8px}
+.side{position:absolute;top:0;bottom:0;right:0;width:340px;z-index:2;padding-top:8px;display:flex;flex-direction:column;gap:14px}
+.pane{flex:1;min-height:0;overflow-y:auto;padding-right:10px;scrollbar-width:thin;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,#000 calc(100% - 28px),transparent)}
+.pane>div{padding-bottom:28px}
 svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
 .convlink text{text-decoration:none}
 .convlink:hover text{text-decoration:underline}
@@ -50,7 +52,7 @@ svg.wheel.focus [data-a]{opacity:.12;transition:opacity .12s}
 svg.wheel.focus [data-a].on{opacity:1}
 .area.lit .h{text-decoration:underline;text-underline-offset:3px}
 .area.lit{background:#fff}
-@media (max-width:1100px){header{grid-template-columns:minmax(0,1fr)}.zoom{max-width:420px}.side{position:static;width:auto;margin-top:20px}svg.wheel{max-height:none}}
+@media (max-width:1100px){header{grid-template-columns:minmax(0,1fr)}.zoom{max-width:420px}.side{position:static;width:auto;margin-top:20px}.pane{overflow:visible;mask-image:none}svg.wheel{max-height:none}}
 header{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:center}
 .when{display:flex;align-items:center;gap:12px;min-width:0}
 .brand{flex:none;display:block;width:36px;height:36px}
@@ -93,8 +95,11 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .area .l{color:var(--ink2);font-size:13px;margin-top:1px;line-height:1.35}
 .area .l.quiet{color:var(--ink3)}
 .area:hover .h{text-decoration:underline;text-underline-offset:3px}
-.detail{max-height:52vh;overflow-y:auto;padding-right:10px;scrollbar-width:thin;overscroll-behavior:contain}
-.ops{margin-top:16px;border-top:1px solid var(--line)}
+
+.tray{flex:none;background:#ECEEEB;border-radius:14px;padding:10px 14px 6px}
+.tray h2{margin:0 0 2px;font-size:12.5px;color:var(--ink2);font-weight:600}
+.ops{}
+.ops button:last-child{border-bottom:0}
 .ops button{display:grid;grid-template-columns:14px 1fr;gap:0 8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;cursor:pointer;text-align:left}
 .ops button i{width:8px;height:8px;border-radius:50%;margin-top:6px;background:#9FC9A0}
 .ops button.need i{background:var(--need)}
@@ -233,13 +238,11 @@ svg.wheel .ghost{fill:var(--ink);fill-opacity:.06;stroke:var(--ink);stroke-width
       </div>
     </div>
     <aside class="side">
-      <div id="detail" class="detail" hidden></div>
-      <div id="areasPane">
-      <h2>Livsområder</h2>
-      <div class="areas" id="cards"></div>
+      <div class="pane" id="pane">
+        <div id="detail" class="detail" hidden></div>
+        <div id="areasPane"><h2>Livsområder</h2><div class="areas" id="cards"></div></div>
       </div>
-      <div class="ops" id="ops"></div>
-      <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Klik på en aftale for at se den her.</div>
+      <div class="tray"><h2>Drift</h2><div class="ops" id="ops"></div></div>
     </aside>
   </div>
 </div>
@@ -381,6 +384,7 @@ const DET={
 };
 let SEL=null; const opsEv={};
 function showDetail(ev){
+  document.getElementById('pane').scrollTop=0;
   if(SEL===ev) return closeDetail();
   if(ev.brief&&!SEL&&level<=1&&ev===baseBrief()) return;
   SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
@@ -443,6 +447,7 @@ function closeDetail(){setGhost(null);hiSeg(null);document.querySelectorAll('#op
 const EVENING_AT=21.75;
 function baseBrief(){return NOW>=EVENING_AT?BRIEF_EV.aften:BRIEF_EV.morgen}
 function showBase(){
+  document.getElementById('pane').scrollTop=0;
   const det=document.getElementById('detail'), ap=document.getElementById('areasPane');
   if(level<=1){ap.hidden=true;det.hidden=false;renderBrief(det,baseBrief(),false)}
   else{det.hidden=true;ap.hidden=false;document.querySelectorAll('.bitem').forEach(b=>b.classList.remove('on'))}
