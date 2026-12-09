@@ -642,7 +642,7 @@ function render(){
 function showEv(ev,h){
   const svg=document.getElementById('wheel'), t1=document.getElementById('ct1'), t2=document.getElementById('ct2');
   if(!t1)return;
-  if(!ev&&h==null&&SEL&&!SEL.brief) ev=SEL;
+  if(!ev&&h==null&&SEL&&SEL.s!=null) ev=SEL;
   [...DAY,CONV_EV].forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._tr&&e._tr.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
   svg.classList.toggle('focus',!!ev);
   if(ev){t1.textContent=fmt(ev.s);t2.textContent=ev.t.length>24?ev.t.slice(0,23)+'…':ev.t}
@@ -676,7 +676,7 @@ function link(){
   for(const a in AREAS) cmap[AREAS[a].c.toLowerCase()]=a;
   svg.querySelectorAll('path').forEach(p=>{const a=cmap[(p.getAttribute('fill')||'').toLowerCase()];if(a)p.dataset.a=a});
   const rows=[...document.querySelectorAll('.area')];
-  const focus=a=>{if(!a&&SEL&&!SEL.brief&&level===1){rows.forEach(r=>r.classList.remove('lit'));return showEv(null)}svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
+  const focus=a=>{if(!a&&SEL&&SEL.s!=null&&level===1){rows.forEach(r=>r.classList.remove('lit'));return showEv(null)}svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
   rows.forEach(r=>{r.onmouseenter=r.onfocus=()=>focus(r.dataset.a);r.onmouseleave=r.onblur=()=>focus(null)});
   svg.querySelectorAll('[data-a]').forEach(p=>{p.addEventListener('mouseenter',()=>focus(p.dataset.a));p.addEventListener('mouseleave',()=>focus(null))});
 }
