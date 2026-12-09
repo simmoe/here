@@ -175,6 +175,34 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .cbub .ct{display:block;color:#B08968;font-size:11px;font-weight:500}
 .cbub b{display:block;font-size:13px}
 .cbub .sm{display:block;color:var(--ink2);font-weight:400;font-size:12px;line-height:1.35;margin-top:1px}
+svg.wheel .delx{opacity:0;cursor:pointer;transition:opacity .12s}
+svg.wheel g.item:hover .delx{opacity:1}
+svg.wheel .delx circle{fill:#fff;stroke:#C9CED6;stroke-width:1}
+svg.wheel .delx path{stroke:var(--ink2);stroke-width:1.3;stroke-linecap:round}
+svg.wheel .delx:hover circle{fill:var(--need);stroke:var(--need)}
+svg.wheel .delx:hover path{stroke:#fff}
+svg.wheel .addbtn{cursor:pointer}
+svg.wheel .addbtn circle{fill:#fff;stroke:var(--ink3);stroke-width:1.2;transition:fill .12s,stroke .12s}
+svg.wheel .addbtn path{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+svg.wheel .addbtn text{opacity:0;transition:opacity .12s}
+svg.wheel .addbtn:hover circle{fill:var(--ink);stroke:var(--ink)}
+svg.wheel .addbtn:hover path{stroke:#fff}
+svg.wheel .addbtn:hover text{opacity:1}
+svg.wheel .ghost{fill:var(--ink);fill-opacity:.06;stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+.form label{display:block;font-size:12px;color:var(--ink3);margin:12px 0 4px}
+.form input,.form select,.form textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px Inter;color:var(--ink);background:#fff}
+.form input.title{font-size:18px;font-weight:600;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0;background:transparent}
+.form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--ink)}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px 4px 8px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips button i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.chips button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.del{border:0;background:none;padding:0;margin-top:18px;color:var(--ink3);font-size:13px;cursor:pointer}
+.del:hover{color:var(--need)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;display:flex;gap:16px;align-items:center;z-index:30;transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
@@ -293,7 +321,20 @@ function callouts(svg,list,c0={}){
       el('rect',{x:colx-250,y:y-16,width:252,height:34,fill:'transparent'},g);
       txt(g,colx-6,y-2,c.l1,'co1',null,'end'); txt(g,colx-6,y+13,c.l2,'co2',null,'end');
       if(c.ev){g.addEventListener('click',e=>{e.stopPropagation();c.ev._click()});g.addEventListener('mouseenter',()=>showEv(c.ev));g.addEventListener('mouseleave',()=>showEv(null));c.ev._g=g}
+      if(c.ev&&DAY.includes(c.ev)){ // delete: a small ring with × appears left of the label on hover
+        const w=Math.max(...[...g.querySelectorAll('text')].map(t=>t.getComputedTextLength()));
+        const dx=el('g',{class:'delx'},g); const cx=colx-6-w-16;
+        el('circle',{cx,cy:y+3,r:7.5},dx); el('path',{d:`M${cx-2.6},${y+.4}l5.2,5.2M${cx+2.6},${y+.4}l-5.2,5.2`},dx);
+        dx.addEventListener('click',e=>{e.stopPropagation();deleteEv(c.ev)});
+      }
     });
+    if(c0.add){ // new event: a circular plus under the list
+      const y=((n-1)/2+0.85)*G, cx=colx-16;
+      const ab=el('g',{class:'addbtn',tabindex:0},svg);
+      el('circle',{cx,cy:y,r:11},ab); el('path',{d:`M${cx-4.5},${y}h9M${cx},${y-4.5}v9`},ab);
+      txt(ab,cx-18,y+4,'Ny aftale','co2',null,'end');
+      ab.addEventListener('click',e=>{e.stopPropagation();newEvent()});
+    }
     return;
   }
   const col=R+70;
@@ -345,6 +386,22 @@ function showDetail(ev){
   SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
   if(ev.brief){ renderBrief(det,ev,true); showEv(null); return; }
+  if(ev.newEv){
+    det.innerHTML=`<div class="form"><span class="tag" style="--c:var(--ink)"><i></i>Ny aftale</span>
+    <input class="title" id="nt" placeholder="Hvad skal du?" value="">
+    <div class="row"><div><label>Fra</label><input id="ns" value="15.00"></div><div><label>Til</label><input id="ne" value="16.00"></div></div>
+    <label>Dag</label><input value="Onsdag 9. december">
+    <label>Livsområde</label><div class="chips">${Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}" style="--c:${a.c}" class="${k===ev.a?'on':''}"><i></i>${a.n}</button>`).join('')}</div>
+    <label>Sted</label><input id="nw" placeholder="Valgfrit">
+    <label>Kalender</label><select><option>Simon</option><option>Simon &amp; Anna</option><option>Åsa, Simon</option></select>
+    <label>Note</label><textarea rows="2" placeholder="Valgfrit"></textarea>
+    <div class="btns"><button class="pri" id="nok">Opret aftale</button><button id="nno">Annullér</button></div></div>`;
+    const upd=()=>{ev.s=parseT(det.querySelector('#ns').value)??ev.s;ev.e=parseT(det.querySelector('#ne').value)??ev.e;setGhost(ev)};
+    det.querySelectorAll('#ns,#ne').forEach(i=>i.addEventListener('input',upd));
+    det.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{ev.a=b.dataset.a;det.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));setGhost(ev)});
+    det.querySelector('#nno').onclick=()=>{setGhost(null);closeDetail()};
+    det.querySelector('#nok').onclick=()=>{const t=det.querySelector('#nt').value.trim()||'Ny aftale';const ne={a:ev.a,s:ev.s,e:ev.e,t,m:det.querySelector('#nw').value.trim()};DAY.push(ne);DET[t]={src:'Oprettet her',where:ne.m,st:'Ny',rel:[],note:'',act:[]};SEL=null;render();toast(`«${t}» er oprettet.`);};
+    setGhost(ev); setTimeout(()=>det.querySelector('#nt').focus(),0); showEv(null); return; }
   if(ev.ops){ renderOps(det,ev.ops); document.querySelectorAll('#ops button').forEach(b=>b.classList.toggle('on',b.dataset.k===ev.ops)); det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage.</div>'); showEv(null); return; }
   if(ev.seg){
     const sib=SEGS.filter(x=>x.cid===ev.cid), prev=sib[ev.i-1], next=sib[ev.i+1];
@@ -364,12 +421,23 @@ function showDetail(ev){
   <dl><div><dt>Kilde</dt><dd>${D.src||'Google Kalender'}</dd></div>${D.rel.map(([k,v])=>`<div><dt>${k}</dt><dd><a href="#" onclick="return false">${v}</a></dd></div>`).join('')}</dl>
   ${D.draft?`<h2 style="margin-top:16px">Svarudkast</h2><div class="draft">${D.draft}</div>`:''}
   ${D.note!==undefined&&!D.draft?`<h2 style="margin-top:16px">Note</h2><textarea placeholder="Skriv en note til aftalen">${D.note||''}</textarea>`:''}
-  <div class="btns">${D.act.map(([t,pri])=>`<button class="${pri?'pri':''}">${t}</button>`).join('')}</div>`;
+  <div class="btns">${D.act.map(([t,pri])=>`<button class="${pri?'pri':''}">${t}</button>`).join('')}</div>
+  ${DAY.includes(ev)?'<button class="del" id="del">Slet aftale</button>':''}`;
+  det.querySelector('#del')?.addEventListener('click',()=>deleteEv(ev));
   det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>');
   showEv(null);
 }
 function hiSeg(g){const b=document.getElementById('segband');if(!b)return;const w=760,pad=14,X=t=>pad+t/24*(w-2*pad);if(!g){b.setAttribute('x',-10);b.setAttribute('width',0);return}b.setAttribute('x',X(g.s));b.setAttribute('width',X(g.e)-X(g.s))}
-function closeDetail(){hiSeg(null);document.querySelectorAll('#ops button').forEach(b=>b.classList.remove('on'));SEL=null;showBase();showEv(null)}
+const parseT=v=>{const m=String(v).trim().match(/^(\d{1,2})(?:[.:](\d{2}))?$/);return m?(+m[1])+(m[2]?+m[2]/60:0):null};
+function newEvent(){ if(level!==1)setLevel(1); showDetail({newEv:1,t:'Ny aftale',a:'hjem',s:15,e:16}) }
+function setGhost(ev){const g=document.getElementById('ghost');if(!g)return;if(!ev){g.setAttribute('d','');return}const d=h=>h/24*360;g.setAttribute('d',sector(R-38,R-14,d(ev.s),d(Math.max(ev.e,ev.s+.25))));g.style.stroke=AREAS[ev.a].c;g.style.fill=AREAS[ev.a].c}
+let toastT=null;
+function toast(msg,undo){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
+  t.innerHTML=`<span>${msg}</span>${undo?'<button id="undo">Fortryd</button>':''}`;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),6000);
+  if(undo)t.querySelector('#undo').onclick=()=>{undo();t.classList.remove('on')}}
+// Delete without a confirm dialog: it disappears at once, and an undo toast stays for six seconds.
+function deleteEv(ev){const i=DAY.indexOf(ev);if(i<0)return;DAY.splice(i,1);SEL=null;render();toast(`«${ev.t}» er slettet.`,()=>{DAY.splice(i,0,ev);render()})}
+function closeDetail(){setGhost(null);hiSeg(null);document.querySelectorAll('#ops button').forEach(b=>b.classList.remove('on'));SEL=null;showBase();showEv(null)}
 // Base state of the right column: on hour and day it is the brief (the evening summary once it exists
 // or the day is over, otherwise the morning brief); on week, month and year it is the life areas.
 const EVENING_AT=21.75;
@@ -429,6 +497,7 @@ function drawDay(svg){
     ev._click=()=>p.dispatchEvent(new MouseEvent('click',{bubbles:false}));
     p.addEventListener('mouseenter',()=>showEv(ev)); p.addEventListener('mouseleave',()=>showEv(null));
   });
+  el('path',{id:'ghost',class:'ghost',d:''},svg);
   // conversations with Claude
   el('circle',{r:168,fill:'none',stroke:'var(--line)'},svg);
   SEGS.forEach(g=>{const cp=el('path',{d:sector(162,174,d(g.s)+.3,d(g.e)-.3),fill:CONV},svg);hit(cp,()=>showDetail(g),`<b>${g.t}</b><br><span>${g.conv} · ${fmt(g.s)}–${fmt(g.e)}</span>`)});
@@ -453,7 +522,7 @@ function drawDay(svg){
   callouts(svg,[...DAY.map(ev=>({ev,t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
-    ...CONVS.filter(c=>c[3]==='hjulet').map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d(e0-0.3),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:`${t.toLowerCase()} · 5 afsnit`}))],{list:1,gap:38});
+    ...CONVS.filter(c=>c[3]==='hjulet').map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d(e0-0.3),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:`${t.toLowerCase()} · 5 afsnit`}))],{list:1,gap:38,add:1});
 }
 
 // ---------- WEEK ----------
@@ -747,7 +816,7 @@ let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile
 document.addEventListener('click',e=>{
   if(!SEL||sh.classList.contains('on'))return;
   const t=e.target;
-  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub')||t.closest('#land')||t.closest('#ops'))return;
+  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub')||t.closest('#land')||t.closest('#ops')||t.closest('.addbtn')||t.closest('.delx')||t.closest('#toast'))return;
   const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
   if(onEvent)return;
   e.stopPropagation();e.preventDefault();closeDetail();
