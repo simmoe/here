@@ -172,18 +172,18 @@ function callouts(svg,list,c0={}){
     return;
   }
   if(c0.list){ // one column to the left, in time order; lines from right-half arcs run around the rim
-    const items=[...list].sort((p,q)=>p.t-q.t), G=c0.gap||36, n=items.length, colx=-(R+78);
+    const items=[...list].sort((p,q)=>p.t-q.t), G=c0.gap||36, n=items.length, colx=-(R+92);
     let kb=0,kt=0;
     items.forEach((c,i)=>{
       const y=(i-(n-1)/2)*G, stroke=c.need?'var(--need)':'var(--ink)';
       const [ax,ay]=pol(c.r,c.a); let d=`M${ax},${ay}`;
       if(c.a>0.5&&c.a<179.5){
-        const bottom=c.a>=90, rr=R+22+(bottom?kb++:kt++)*5, b=bottom?215:325;
+        const bottom=c.a>=90, rr=R+22+(bottom?kb++:kt++)*4, b=bottom?225:315;
         const [p1x,p1y]=pol(rr,c.a),[p2x,p2y]=pol(rr,b);
         const span=bottom?b-c.a:c.a+(360-b);
         d+=` L${p1x},${p1y} A${rr},${rr} 0 ${span>180?1:0} ${bottom?1:0} ${p2x},${p2y}`;
       } else { const [p1x,p1y]=pol(R+22,c.a); d+=` L${p1x},${p1y}`; }
-      d+=` L${colx+8},${y} L${colx},${y}`;
+      const bx=-(R+34)-i*5; d+=` L${bx},${d.split(/[ ,LMA]+/).slice(-1)[0]} L${bx},${y} L${colx},${y}`;
       el('path',{d,fill:'none',stroke,'stroke-width':1,'stroke-linejoin':'round',opacity:.55},svg);
       el('circle',{cx:ax,cy:ay,r:3,fill:stroke,stroke:'#fff','stroke-width':1.5},svg);
       txt(svg,colx-6,y-2,c.l1,'co1',null,'end');
