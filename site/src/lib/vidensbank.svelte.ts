@@ -140,6 +140,9 @@ function inline(text: string) {
 	value = value.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (url) =>
 		keep(`<a href="${url}" target="_blank" rel="noopener">${url.replace(/^https?:\/\//, '')}</a>`)
 	);
+	value = value.replace(/\{(#[0-9a-fA-F]{6})\}/g, (_, hex) =>
+		keep(`<span aria-hidden="true" style="display:inline-block;width:0.9em;height:0.9em;border-radius:0.25em;background:${hex};vertical-align:-0.1em;margin-right:0.35em"></span>`)
+	);
 	value = value.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 	value = value.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
 	return value.replace(/\u0000(\d+)\u0000/g, (_, index) => links[Number(index)]);
