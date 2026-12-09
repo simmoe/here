@@ -145,6 +145,18 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .cbub::before{content:"";position:absolute;left:-16px;right:-16px;top:100%;height:34px}
 .cbub .w{color:#B08968;font-size:11.5px;margin-right:6px}
 .cbub:hover{border-color:#B08968}
+.detail ul.aft,.detail ul.lnk{margin:4px 0 0;padding-left:18px;font-size:14px}
+.detail ul.aft li,.detail ul.lnk li{margin:3px 0}
+.detail ul.lnk a{color:var(--ink);text-underline-offset:3px}
+.detail details.tr{margin-top:14px;font-size:13.5px}
+.detail details.tr summary{cursor:pointer;color:var(--ink2)}
+.detail .segnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+.detail .segnav button{border:0;background:none;padding:0;cursor:pointer;color:var(--ink2);font-size:13px;text-align:left;max-width:48%}
+.detail .segnav button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.cbub{max-width:300px;white-space:normal!important}
+.cbub .ct{display:block;color:#B08968;font-size:11px;font-weight:500}
+.cbub b{display:block;font-size:13px}
+.cbub .sm{display:block;color:var(--ink2);font-weight:400;font-size:12px;line-height:1.35;margin-top:1px}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
@@ -296,7 +308,7 @@ const DAY=[
   {a:'mus',s:19,e:21.5,t:'Fællesbandet øver',m:'Baboska'},
   {a:'oko',s:13.5,e:14,t:'Frist: indberet kørsel',m:'Økonomi',lane:1,dead:1},
 ];
-const CONV_EV={a:'udv',s:10.6,e:11.1,t:'Brainstorm: hjulet',m:'brainstorm: hjulet',conv:'hjulet'};
+const CONV_EV={a:'udv',s:8.3,e:11.1,t:'Interface-brainstorm',m:'5 afsnit'};
 const convEv={};
 const DET={
  'Informatik C':{src:'Studica',where:'Lokale 3.14',st:'Afsluttet',rel:[['Lektionsside','Lektion 14: Databaser og ER-diagrammer'],['Aflevering','ER-diagram, frist fredag 23.59']],note:'Gennemgå normalisering igen; halvdelen var i tvivl.',act:[['Åbn lektionssiden',1],['Åbn i Studica']]},
@@ -315,12 +327,17 @@ function showDetail(ev){
   SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
   if(ev.brief){ renderBrief(det,ev,true); showEv(null); return; }
-  if(ev.conv){ const T=TRANS[ev.conv];
-    det.innerHTML=`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${ev.t}</h3><div class="when2">${fmt(ev.s)}–${ev.e>NOW?'nu':fmt(ev.e)} · via ${T.via}</div>
-    <div class="cnote"><b>Note</b>${T.note}</div>
-    <div class="chat">${T.m.map(([w,t,x])=>`<div class="msg ${w}"><span class="t">${w==='me'?'Dig':'Claude'} · ${t}</span>${x}</div>`).join('')}</div>
-    <div class="esc">Klik hvor som helst for at vende tilbage.</div>`;
-    showEv(null); return; }
+  if(ev.seg){
+    const sib=SEGS.filter(x=>x.cid===ev.cid), prev=sib[ev.i-1], next=sib[ev.i+1];
+    det.innerHTML=`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude · ${ev.conv}</span><h3>${ev.t}</h3>
+    <div class="when2">${fmt(ev.s)}–${ev.e>=NOW?'nu':fmt(ev.e)} · afsnit ${ev.i+1} af ${ev.n} · via ${ev.via}</div>
+    <div class="prose"><p>${ev.sum}</p></div>
+    <h2 style="margin-top:14px">Aftalt</h2><ul class="aft">${ev.aft.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h2 style="margin-top:14px">Links</h2><ul class="lnk">${ev.links.map(x=>`<li><a href="#" onclick="return false">${x}</a></li>`).join('')}</ul>
+    <details class="tr"><summary>Vis samtalen i dette afsnit</summary><div class="chat">${ev.trans.map(([w,t,x])=>`<div class="msg ${w}"><span class="t">${w==='me'?'Dig':'Claude'} · ${t}</span>${x}</div>`).join('')}</div></details>
+    <div class="segnav">${prev?`<button data-i="${ev.i-1}">‹ ${prev.t}</button>`:'<span></span>'}${next?`<button data-i="${ev.i+1}">${next.t} ›</button>`:''}</div>`;
+    det.querySelectorAll('.segnav button').forEach(b=>b.onclick=()=>showDetail(sib[+b.dataset.i]));
+    showEv(null); hiSeg(ev); return; }
   const D=DET[ev.t]||{rel:[],act:[]};
   det.innerHTML=`<div>${tag(ev.a)}</div><h3>${ev.t}</h3>
   <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
@@ -332,7 +349,8 @@ function showDetail(ev){
   det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>');
   showEv(null);
 }
-function closeDetail(){SEL=null;showBase();showEv(null)}
+function hiSeg(g){const b=document.getElementById('segband');if(!b)return;const w=760,pad=14,X=t=>pad+t/24*(w-2*pad);if(!g){b.setAttribute('x',-10);b.setAttribute('width',0);return}b.setAttribute('x',X(g.s));b.setAttribute('width',X(g.e)-X(g.s))}
+function closeDetail(){hiSeg(null);SEL=null;showBase();showEv(null)}
 // Base state of the right column: on hour and day it is the brief (the evening summary once it exists
 // or the day is over, otherwise the morning brief); on week, month and year it is the life areas.
 const EVENING_AT=21.75;
@@ -348,14 +366,24 @@ function renderBrief(det,ev,hint){
     <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p>${ev.B.txt.length>4?`<p>${ev.B.txt.slice(4).join(' ')}</p>`:''}</div>
     ${hint?'<div class="esc">Klik hvor som helst for at vende tilbage.</div>':''}`;
 }
-const TRANS={
- uge:{via:'stemme',note:'Ugen er tæt onsdag og fredag. Torsdag aften holdes fri.',m:[['me','06.55','Hvordan ser resten af ugen ud?'],['cl','06.55','Onsdag og fredag er tætte: bestyrelsesmøde onsdag kl. 14 og koncert fredag aften. Torsdag skifter børnene, og aftenen er fri.'],['me','06.58','Hold torsdag aften fri, også hvis der kommer noget ind.'],['cl','06.58','Det gør jeg. Forslag til torsdag aften bliver lagt foreløbigt og sendt til dig først.']]},
- teams:{via:'Telegram',note:'To svarudkast sendt, ét rettet.',m:[['cl','07.40','Der ligger to svarudkast fra Teams. Nr. 18: «Modtaget, jeg kigger på det i timen.» Nr. 19: «Det er en aftale.»'],['me','07.44','18 kør. 19 R: Det er en aftale, vi ses kl. 14.'],['cl','07.44','Sendt. Nr. 19 gik ud med din rettelse.']]},
- typeskilt:{via:'stemme',note:'Typeskilt i SVG og DXF med lag til gravering og skæring. Sendt til arbejdsmailen.',m:[['me','08.35','Lav en fil til skolens typeskilt til laserskæreren i vores huslayout.'],['cl','08.38','Skiltet er 80 × 50 mm med to M3-huller. Teksten graveres i sort, konturen skæres i rødt.'],['me','08.50','Send filerne til min Outlook-mail.'],['cl','08.53','Sendt med SVG, DXF og et billede af skiltet.']]},
- laser:{via:'stemme',note:'Mailen med de tre bilag er sendt. Vi venter på underskriften.',m:[['me','09.48','Er der kommet svar om erklæringen?'],['cl','09.49','Ikke endnu. Mailen gik i går kl. 12.20 med tre bilag. Jeg minder dig om det i morgen tidlig, hvis der ikke er svar.'],['me','09.58','Godt.']]},
- hjulet:{via:'stemme',note:'Hjulet er motivet. Briefen står i højrekolonnen på dagsniveau, og sedlerne står som én liste i tidsrækkefølge.',m:[['me','10.36','Livsområderne giver mig ikke noget på dagsoversigten.'],['cl','10.37','Så lader vi morgenbriefen stå i højrekolonnen som standard og aftenopsamlingen, når den er skrevet. Livsområderne flytter til måned og år.'],['me','10.52','Jeg vil kunne se dagens samtaler på tidslinjen.'],['cl','10.53','Når du scroller hen over linjen, viser en lille taleboble samtalen på det tidspunkt. Et klik åbner den her.']]}
-};
-const CONVS=[[6.9,7.05,'Spørgsmål til ugen','uge'],[7.65,7.8,'Teams-udkast gennemgået','teams'],[8.55,8.9,'Typeskilt til laserskæreren','typeskilt'],[9.8,10.0,'Svar om laseren','laser'],[10.6,11.1,'Brainstorm: hjulet','hjulet']];
+// Conversations are split into sections (afsnit). The timeline shows sections; a click opens the section summary.
+const CONVDEF=[
+ {id:'uge',t:'Spørgsmål til ugen',via:'stemme',segs:[
+  [6.83,7.17,'Resten af ugen','Ugen er tæt onsdag og fredag. Torsdag aften holdes fri, også hvis der kommer forslag ind.',['Torsdag aften holdes fri','Forslag til torsdag lægges foreløbigt og sendes til dig først'],['Uge 50 i hjulet'],[['me','06.55','Hvordan ser resten af ugen ud?'],['cl','06.55','Onsdag og fredag er tætte. Torsdag skifter børnene, og aftenen er fri.'],['me','06.58','Hold torsdag aften fri.']]]]},
+ {id:'typeskilt',t:'Typeskilt til laserskæreren',via:'stemme',segs:[
+  [7.2,7.6,'Typeskiltet','Skiltet blev tegnet i husstilen, 80 × 50 mm, med lag til gravering og skæring, og sendt til arbejdsmailen.',['Teksten graveres, konturen skæres','Filerne sendes til Outlook'],['typeskilt-BCL-1006X.svg','typeskilt-BCL-1006X.dxf','Forhåndsvisning (PNG)'],[['me','07.12','Lav en fil til skolens typeskilt i vores huslayout.'],['cl','07.20','Skiltet er 80 × 50 mm med to M3-huller.'],['me','07.31','Send filerne til min Outlook-mail.']]]]},
+ {id:'teams',t:'Teams-udkast',via:'Telegram',segs:[
+  [7.65,7.85,'To svarudkast','To svarudkast fra Teams blev gennemgået. Det ene blev sendt som det var, det andet med en rettelse.',['Nr. 18 sendt','Nr. 19 sendt med rettelse'],['Teams-køen'],[['cl','07.40','Der ligger to svarudkast fra Teams.'],['me','07.44','18 kør. 19 R: Det er en aftale, vi ses kl. 14.']]]]},
+ {id:'hjulet',t:'Interface-brainstorm',via:'stemme',segs:[
+  [8.3,8.9,'Kameraet og tegningen','Vi fik OBSBOT-kameraet til at vise tegningen på papiret. Styringen af kameraet venter på OBSBOT Center, som du selv henter.',['Kameraet peges med hånden indtil videre','OBSBOT Center er opgave 2'],['Opgave 2 i opgavelisten'],[['me','08.20','Nu prøver jeg at sætte et kamera til ny-mac.'],['cl','08.31','Siden viser OBSBOT nu. Kan du pege det ned på papiret?']]],
+  [8.9,9.5,'Dagscirklen og ringene','Cirklen er dagen i dag med midnat øverst. Udefra og ind: dagens tilstand, tidsskala, dine aftaler, samtaler med Claude og inderst assistenterne.',['24 timer med midnat øverst','Klik inde zoomer ind, klik ude zoomer ud','Assistenternes kørsler som prikker og streger'],['Brainstorm-noterne på systemsiden'],[['me','08.55','Hvilke indercirkler har vi brug for på en dag?'],['cl','08.57','Fire ringe udefra og ind …']]],
+  [9.5,10.0,'Vægkalenderen og kortene','Hjulet er motivet øverst, og kortene under følger zoomniveauet. Briefen er Claudes korte fortælling om dagen.',['Kortene følger zoomen','Briefen er 3–5 sætninger'],['Skitse af vægkalenderen'],[['me','09.32','Kender du de vægkalendere med et motiv øverst?'],['cl','09.33','Ja. Hjulet bliver motivet …']]],
+  [10.0,10.35,'Livsområder','Kortene bliver livsområder i stedet for administration. Ni-elleve områder; Claude sorterer efter regler, og dine rettelser bliver nye regler.',['Område 2 hedder «Læring og pædagogik»','Højst tre kaldesedler (senere: én liste)'],['Listen over livsområder'],[['me','10.02','Det bliver for administrativt.'],['cl','10.04','Så lad os gå ud fra livsområder …']]],
+  [10.35,11.1,'Mock-uppen','Den klikbare mock-up blev bygget og rettet i runder: liste i tidsrækkefølge, brief i højrekolonnen, detaljekort, printkortstreger og samtaler på tidslinjen.',['Briefen er standard i højrekolonnen på dagsniveau','Klik hvor som helst lukker et åbent emne','Samtaler vises som afsnit på tidslinjen'],['Mock-uppen','Brainstorm-noterne'],[['me','10.36','Livsområderne giver mig ikke noget på dagsoversigten.'],['cl','10.37','Så står morgenbriefen i højrekolonnen som standard.'],['me','10.58','Samtalerne er ofte lange …']]]
+ ]}
+];
+const SEGS=[]; CONVDEF.forEach(c=>c.segs.forEach((g,i)=>SEGS.push({seg:1,a:'udv',cid:c.id,conv:c.t,via:c.via,i,n:c.segs.length,s:g[0],e:g[1],t:g[2],sum:g[3],aft:g[4],links:g[5],trans:g[6]})));
+const CONVS=CONVDEF.map(c=>[c.segs[0][0],c.segs[c.segs.length-1][1],c.t,c.id]);
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
  [12,0,'Teams','#6264A7'],[13,0,'Teams','#6264A7'],[14,0,'Teams','#6264A7'],[15,0,'Teams','#6264A7'],[16,0,'Teams','#6264A7'],[18,0,'Teams','#6264A7'],[21,0,'Teams','#6264A7'],[21.75,0,'Aftenopsamling','#8A5A83'],
@@ -384,7 +412,8 @@ function drawDay(svg){
   });
   // conversations with Claude
   el('circle',{r:168,fill:'none',stroke:'var(--line)'},svg);
-  CONVS.forEach(([s,e,t,id])=>{const cp=el('path',{d:sector(162,174,d(s),d(e)),fill:CONV},svg);if(id==='hjulet'){CONV_EV._p=cp;CONV_EV._click=()=>showDetail(CONV_EV);cp.addEventListener('mouseenter',()=>showEv(CONV_EV));cp.addEventListener('mouseleave',()=>showEv(null));hit(cp,()=>showDetail(CONV_EV));return}hit(cp,()=>sheet(`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${t}</h3><div class="meta">${fmt(s)}–${fmt(e)}</div><p><b>Note</b> (kan rettes): Hjulet er motivet, kortene er livsområderne. Åbent: A/B-test af landskabet.</p>${close}`),`<b>Samtale med Claude</b><br><span>${fmt(s)} · ${t}</span>`)});
+  SEGS.forEach(g=>{const cp=el('path',{d:sector(162,174,d(g.s)+.3,d(g.e)-.3),fill:CONV},svg);hit(cp,()=>showDetail(g),`<b>${g.t}</b><br><span>${g.conv} · ${fmt(g.s)}–${fmt(g.e)}</span>`)});
+  CONV_EV._click=()=>showDetail(SEGS.filter(g=>g.cid==='hjulet').pop());
   // assistants
   el('circle',{r:134,fill:'none',stroke:'var(--line)'},svg);
   JOBS.forEach(([h,st,n,c])=>{
@@ -405,7 +434,7 @@ function drawDay(svg){
   callouts(svg,[...DAY.map(ev=>({ev,t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
-    ...CONVS.filter(c=>c[3]==='hjulet').map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
+    ...CONVS.filter(c=>c[3]==='hjulet').map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d(e0-0.3),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:`${t.toLowerCase()} · 5 afsnit`}))],{list:1,gap:38});
 }
 
 // ---------- WEEK ----------
@@ -637,7 +666,7 @@ function drawDayLand(){
   let d=`M${X(0)} ${Y(sm[0][1])}`; for(let i=1;i<sm.length;i++){const [t0,v0]=sm[i-1],[t,v]=sm[i];const mx=(X(t0)+X(t))/2;d+=` C${mx} ${Y(v0)} ${mx} ${Y(v)} ${X(t)} ${Y(v)}`}
   const nowX=X(NOW);
   const dots=DAY.filter(e=>!e.night).map(e=>{const v=sm[Math.round(e.s*2)][1];return `<circle cx="${X(e.s)}" cy="${Y(v)}" r="3.5" fill="${AREAS[e.a].c}"/>`}).join('');
-  const conv=CONVS.map(([s0,e0])=>`<rect x="${X(s0)}" y="${base+3}" width="${Math.max(3,X(e0)-X(s0))}" height="4" rx="1" fill="${CONV}"/>`).join('');
+  const conv=`<rect id="segband" x="-10" y="0" width="0" height="${base+8}" fill="${CONV}" opacity=".12"/>`+SEGS.map(g=>`<rect x="${X(g.s)+.6}" y="${base+3}" width="${Math.max(2,X(g.e)-X(g.s)-1.2)}" height="5" rx="1" fill="${CONV}"/>`).join('');
   const ticks=[0,6,12,18,24].map(t=>`<text x="${X(t)}" y="${h-4}" text-anchor="middle" class="lbl small" style="font:500 10.5px Inter;fill:#9AA1AC">${String(t%24).padStart(2,'0')}</text>`).join('');
   const land=document.getElementById('land'); land.classList.add('scrub');
   land.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><rect x="${pad}" y="0" width="${nowX-pad}" height="${base+4}" fill="#1E2430" opacity=".04"/>
@@ -648,18 +677,18 @@ function drawDayLand(){
   // Speech bubble: shows the conversation at the scrubbed time; move up into it and click to open it.
   const bub=document.createElement('div'); bub.className='cbub'; land.appendChild(bub);
   let hideT=null, bubConv=null;
-  const hideBub=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null},1200)};
+  const hideBub=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null;hiSeg(SEL&&SEL.seg?SEL:null)},1200)};
   bub.onmouseenter=()=>clearTimeout(hideT); bub.onmouseleave=hideBub;
   bub.onclick=e=>{e.stopPropagation(); if(bubConv) showDetail(bubConv)};
-  const convAt=t=>CONVS.find(([s0,e0])=>t>=s0-0.15&&t<=e0+0.15);
-  const convOf=([s0,e0,title,id])=>id==='hjulet'?CONV_EV:(convEv[id]||(convEv[id]={a:'udv',s:s0,e:e0,t:title,conv:id}));
+  const convAt=t=>SEGS.find(g=>t>=g.s-0.08&&t<g.e+0.08);
+  const convOf=g=>g;
   land._bubble=t=>{
     const c=convAt(t);
     if(!c){ if(!bub.matches(':hover')) hideBub(); return }
     clearTimeout(hideT);
-    const [s0,e0,title,id]=c; bubConv=convOf(c);
-    bub.innerHTML=`<span class="w">${fmt(s0)}</span>${title.replace('Brainstorm: ','Brainstorm: ')}`;
-    const r=sv.getBoundingClientRect(); bub.style.left=(X(t)/w*r.width)+'px'; bub.classList.add('on');
+    bubConv=c; hiSeg(c);
+    bub.innerHTML=`<span class="ct">${c.conv} · ${fmt(c.s)}–${c.e>=NOW?'nu':fmt(c.e)}</span><b>${c.t}</b><span class="sm">${c.sum.split('. ')[0]}.</span>`;
+    const r=sv.getBoundingClientRect(); bub.style.left=(X(c.s)/w*r.width)+'px'; bub.classList.add('on');
   };
   const at=e=>{const r=sv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*w;return Math.max(0,Math.min(23.99,(x-pad)/(w-2*pad)*24))};
   sv.onmousemove=e=>{const t=at(e);const c=sv.querySelector('#lcur');c.setAttribute('x1',X(t));c.setAttribute('x2',X(t));scrub(t);land._bubble(t)};
