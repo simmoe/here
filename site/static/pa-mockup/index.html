@@ -21,18 +21,19 @@ button{font:inherit;color:inherit}
 .page{max-width:1440px;margin:0 auto;padding:18px 56px 24px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:4px}
 .side{padding-top:8px}
-svg.wheel{max-height:calc(100vh - 390px);min-height:360px}
+svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
 .bottom{max-width:760px;margin:4px auto 0}
 .landscape{position:relative}
 .landscape svg{width:100%;height:auto;display:block}
 .landscape.scrub{cursor:ew-resize}
-.btabs{display:flex;gap:16px;margin-top:6px;font-size:12.5px}
-.btabs button{border:0;background:none;padding:0 0 3px;cursor:pointer;color:var(--ink3);border-bottom:1.5px solid transparent}
-.btabs button.on{color:var(--ink);border-color:var(--ink)}
-.brief{font-family:Fraunces,serif;font-size:17px;line-height:1.55;margin:8px 0 0;color:var(--ink);max-height:104px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px 12px;scrollbar-width:thin;overscroll-behavior:contain}
-.brief span{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px}
-.brief span:hover{text-decoration-color:var(--ink3)}
-.brief .pre{color:var(--ink3);font-family:Inter;font-size:13px;display:block;margin-bottom:2px}
+.briefs{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:10px;border-top:1px solid var(--line)}
+.bitem{border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:9px 0;cursor:pointer;min-width:0}
+.bitem b{font-weight:600;font-size:13.5px}
+.bitem .w{color:var(--ink3);font-size:12.5px;margin-left:6px}
+.bitem .pv{display:block;font-family:Fraunces,serif;font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bitem:hover b,.bitem.on b{text-decoration:underline;text-underline-offset:3px}
+.detail .prose{font-family:Fraunces,serif;font-size:17px;line-height:1.55;margin-top:14px}
+.detail .prose p{margin:0 0 10px}
 svg.wheel g.item{cursor:pointer;outline:none}
 svg.wheel .hit{outline:none}
 svg.wheel g.item:hover .co1,svg.wheel g.item.on .co1{text-decoration:underline}
@@ -148,8 +149,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
       <ol class="mlist" id="mlist"></ol>
       <div class="bottom">
         <div class="landscape" id="land"></div>
-        <div class="btabs" id="btabs"></div>
-        <p class="brief" id="brief"></p>
+        <div class="briefs" id="briefs"></div>
       </div>
     </div>
     <aside class="side">
@@ -284,8 +284,15 @@ const DET={
 let SEL=null;
 function showDetail(ev){
   if(SEL===ev) return closeDetail();
-  SEL=ev; const D=DET[ev.t]||{rel:[],act:[]}, a=AREAS[ev.a];
-  const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
+  SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
+  document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
+  if(ev.brief){
+    det.innerHTML=`<span class="tag" style="--c:#E8B84A"><i></i>Brief</span><h3>${ev.t}</h3><div class="when2">${ev.B.pre}</div>
+    <div class="prose">${ev.B.txt.map(t=>`<p>${t}</p>`).join('')}</div>
+    <div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>`;
+    showEv(null); return;
+  }
+  const D=DET[ev.t]||{rel:[],act:[]};
   det.innerHTML=`<div>${tag(ev.a)}</div><h3>${ev.t}</h3>
   <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
   <span class="status${D.need?' need':''}">${D.st||''}</span>
@@ -296,7 +303,7 @@ function showDetail(ev){
   det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>');
   showEv(null);
 }
-function closeDetail(){SEL=null;document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
+function closeDetail(){SEL=null;document.querySelectorAll('.bitem').forEach(b=>b.classList.remove('on'));document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
 const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
@@ -517,7 +524,7 @@ function render(){
 function showEv(ev,h){
   const svg=document.getElementById('wheel'), t1=document.getElementById('ct1'), t2=document.getElementById('ct2');
   if(!t1)return;
-  if(!ev&&h==null&&SEL) ev=SEL;
+  if(!ev&&h==null&&SEL&&!SEL.brief) ev=SEL;
   [...DAY,CONV_EV].forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
   svg.classList.toggle('focus',!!ev);
   if(ev){t1.textContent=fmt(ev.s);t2.textContent=ev.t.length>24?ev.t.slice(0,23)+'…':ev.t}
@@ -536,23 +543,22 @@ const BRIEF={
   morgen:{pre:'Morgenbrief, skrevet 6.50',txt:['Dagen er tæt mellem 12 og 15.','Bestyrelsesmødet kl. 14 er kun foreløbigt og venter på dit ja.','Outlook var logget ud i morges; linket ligger i Telegram.','I aften øver Fællesbandet på Baboska, så Emmy skal hentes allerede 16.30.','Fra Teams: to elever har spurgt til fristen for ER-diagrammet; der ligger et svarudkast.','I Gmail kom en bekræftelse på sætlisten til fredag, og den er lagt ind under Musik.','Kørselsindberetningen har frist i dag; den tager et kvarter og passer ind efter frokost.','Vejret i Valbyparken er tørt i morgen eftermiddag, hvis du vil nå haven før weekenden.']},
   aften:{pre:'Aftenopsamlingen skrives kl. 21.45. Sådan så den ud i går:',txt:['Du nåede begge lektioner og fik sendt mailen til Rasmus med bilagene.','To ting gled: forberedelse til Programmering B og indberetning af kørsel.','I morgen starter 8.15, og der er ingen aftenaftaler.','Assistenterne kørte 46 gange; én fejlede, fordi Outlook var logget ud.','Ugen ser stadig tæt ud onsdag og fredag, men torsdag aften er fri.','Ny regel fra i dag: aftaler fra bestyrelsen lægges under Tekniklærerforeningen.']}
 };
-let briefMode='morgen';
+const BRIEF_EV={
+  morgen:{brief:1,t:'Morgenbrief',w:'skrevet 6.50',B:BRIEF.morgen},
+  aften:{brief:1,t:'Aftenopsamling',w:'kl. 21.45',B:BRIEF.aften}
+};
 function drawBrief(L){
-  const tabs=document.getElementById('btabs'), b=document.getElementById('brief');
-  if(L==='Dag'){
-    tabs.innerHTML=['morgen','aften'].map(m=>`<button class="${m===briefMode?'on':''}" data-m="${m}">${m==='morgen'?'Morgenbrief':'Aftenopsamling'}</button>`).join('');
-    tabs.querySelectorAll('button').forEach(x=>x.onclick=()=>{briefMode=x.dataset.m;drawBrief(L)});
-    const B=BRIEF[briefMode]; b.innerHTML=`<span class="pre">${B.pre}</span>`+B.txt.map(t=>`<span tabindex="0">${t}</span>`).join(' ');
-  } else {
-    tabs.innerHTML=''; b.innerHTML=`<span class="pre">${TXT[L].bm}</span>`+TXT[L].brief.map(t=>`<span tabindex="0">${t}</span>`).join(' ');
-  }
+  const box=document.getElementById('briefs');
+  const items=L==='Dag'?[BRIEF_EV.morgen,BRIEF_EV.aften]:[{brief:1,t:TXT[L].bm.split(',')[0],w:(TXT[L].bm.split(',')[1]||'').trim(),B:{pre:TXT[L].bm,txt:TXT[L].brief}}];
+  box.innerHTML='';
+  items.forEach(ev=>{const b=document.createElement('button');b.className='bitem';b.innerHTML=`<b>${ev.t}</b><span class="w">${ev.w}</span><span class="pv">${ev.B.txt[0]}</span>`;b.onclick=()=>showDetail(ev);ev._btn=b;box.appendChild(b)});
 }
 function link(){
   const svg=document.getElementById('wheel'), cmap={};
   for(const a in AREAS) cmap[AREAS[a].c.toLowerCase()]=a;
   svg.querySelectorAll('path').forEach(p=>{const a=cmap[(p.getAttribute('fill')||'').toLowerCase()];if(a)p.dataset.a=a});
   const rows=[...document.querySelectorAll('.area')];
-  const focus=a=>{if(!a&&SEL&&level===1){rows.forEach(r=>r.classList.remove('lit'));return showEv(null)}svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
+  const focus=a=>{if(!a&&SEL&&!SEL.brief&&level===1){rows.forEach(r=>r.classList.remove('lit'));return showEv(null)}svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
   rows.forEach(r=>{r.onmouseenter=r.onfocus=()=>focus(r.dataset.a);r.onmouseleave=r.onblur=()=>focus(null)});
   svg.querySelectorAll('[data-a]').forEach(p=>{p.addEventListener('mouseenter',()=>focus(p.dataset.a));p.addEventListener('mouseleave',()=>focus(null))});
 }
@@ -606,7 +612,7 @@ let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile
 document.addEventListener('click',e=>{
   if(!SEL||sh.classList.contains('on'))return;
   const t=e.target;
-  if(t.closest('#detail')||t.closest('#zoom'))return;
+  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem'))return;
   const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
   if(onEvent)return;
   e.stopPropagation();e.preventDefault();closeDetail();
