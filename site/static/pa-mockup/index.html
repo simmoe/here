@@ -7,7 +7,7 @@
 <title>Personal Assistant – kalender</title>
 <link rel="icon" href="/assets/moelogo-288.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Tokens: paper is a cool wall-calendar white, ink is blue-black like a ballpoint.
    The one accent (raspberry) means only one thing: "kræver dig". The now-hand is ink, like a clock. */
@@ -20,8 +20,8 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
 .page{max-width:none;margin:0;padding:18px 56px 24px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:4px}
-.side{padding-top:8px}
+.layout{position:relative;margin-top:4px}
+.side{position:absolute;top:0;right:0;width:340px;z-index:2;padding-top:8px}
 svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
 .convlink text{text-decoration:none}
 .convlink:hover text{text-decoration:underline}
@@ -33,9 +33,9 @@ svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
 .bitem{border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:9px 0;cursor:pointer;min-width:0}
 .bitem b{font-weight:600;font-size:13.5px}
 .bitem .w{color:var(--ink3);font-size:12.5px;margin-left:6px}
-.bitem .pv{display:block;font-family:Fraunces,serif;font-size:15px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.bitem .pv{display:block;font-size:13.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .bitem:hover b,.bitem.on b{text-decoration:underline;text-underline-offset:3px}
-.detail .prose{font-family:Fraunces,serif;font-size:17px;line-height:1.55;margin-top:14px}
+.detail .prose{font-size:15px;line-height:1.6;margin-top:12px;color:var(--ink)}
 .detail .prose p{margin:0 0 10px}
 svg.wheel .trace{stroke:#AEB8C6;stroke-width:.55;opacity:.75;transition:stroke .12s,opacity .12s}
 svg.wheel .trace.need{stroke:#E59AB5}
@@ -50,15 +50,15 @@ svg.wheel.focus [data-a]{opacity:.12;transition:opacity .12s}
 svg.wheel.focus [data-a].on{opacity:1}
 .area.lit .h{text-decoration:underline;text-underline-offset:3px}
 .area.lit{background:#fff}
-@media (max-width:1000px){header{grid-template-columns:minmax(0,1fr)}.zoom{max-width:420px}.layout{grid-template-columns:minmax(0,1fr)}svg.wheel{max-height:none}}
-header{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:end}
-.when{display:flex;align-items:center;gap:14px;min-width:0}
-.brand{flex:none;display:block;width:46px;height:46px}
+@media (max-width:1100px){header{grid-template-columns:minmax(0,1fr)}.zoom{max-width:420px}.side{position:static;width:auto;margin-top:20px}svg.wheel{max-height:none}}
+header{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:center}
+.when{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{flex:none;display:block;width:36px;height:36px}
 .brand img{width:100%;height:100%;display:block}
-.app{font-family:Fraunces,serif;font-weight:600;font-size:26px;letter-spacing:-.015em;line-height:1.1}
+.app{font-weight:600;font-size:19px;letter-spacing:-.012em;line-height:1.2}
 .when .line{margin-top:3px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
-.when .d{font-weight:600;font-size:14.5px;color:var(--ink)}
-.when .t{color:var(--ink2);font-size:13.5px}
+.when .d{font-weight:500;font-size:13.5px;color:var(--ink2)}
+.when .t{color:var(--ink3);font-size:13.5px}
 .zoom{display:flex;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
 .zoom button{flex:1;text-align:center;border:0;background:transparent;font-weight:500;font-size:13.5px;color:var(--ink2);padding:7px 13px;cursor:pointer;border-right:1px solid var(--line)}
 .zoom button:last-child{border-right:0}
@@ -76,7 +76,7 @@ svg.wheel .hit:hover{opacity:.75}
 .lbl.small{font-size:10.5px;fill:var(--ink3)}
 .co1{font:600 12.5px Inter;fill:var(--ink)}
 .co2{font:400 11.5px Inter;fill:var(--ink2)}
-.c1{font-family:Fraunces,serif;font-weight:600;fill:var(--ink)}
+.c1{font-family:Inter;font-weight:300;letter-spacing:-.02em;fill:var(--ink)}
 .c2{font:400 12px Inter;fill:var(--ink2)}
 .c3{font:600 12.5px Inter;fill:var(--need)}
 .mlist{display:none;list-style:none;padding:0;margin:4px 8px 0}
@@ -102,7 +102,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .sheet.on{display:flex}
 .sheet .box{background:var(--sheet);width:min(540px,100%);border-radius:16px 16px 0 0;padding:20px 22px 26px;max-height:82vh;overflow:auto}
 @media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
-.box h3{margin:6px 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:22px;line-height:1.2}
+.box h3{margin:6px 0 2px;font-weight:600;font-size:20px;line-height:1.2}
 .box .meta{color:var(--ink2);font-size:13.5px;margin-bottom:10px}
 .box p{margin:8px 0}
 .box ul{padding-left:18px;margin:8px 0}
@@ -125,7 +125,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .selbar.on{display:flex}
 .selbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink2)}
 .selbar button:hover{color:var(--ink);border-color:var(--ink)}
-.detail h3{font-family:Fraunces,serif;font-weight:600;font-size:24px;line-height:1.15;margin:6px 0 4px}
+.detail h3{font-weight:600;font-size:21px;letter-spacing:-.012em;line-height:1.2;margin:6px 0 4px}
 .detail .when2{font-size:14px;color:var(--ink2)}
 .detail .status{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:#EEF0EE;color:var(--ink)}
 .detail .status.need{background:#FBE7EE;color:var(--need)}
@@ -137,7 +137,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .detail dd .sub{color:var(--ink2);font-size:12.5px}
 .detail textarea{width:100%;min-height:74px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13.5px/1.45 Inter;color:var(--ink);background:#fff;resize:vertical}
 .detail .draft{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
-.detail .cnote{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:3px solid #B08968;border-radius:8px;padding:9px 12px;font-family:Fraunces,serif;font-size:15.5px;line-height:1.45}
+.detail .cnote{margin-top:14px;background:#fff;border:1px solid var(--line);border-left:3px solid #B08968;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.45}
 .detail .cnote b{display:block;font:600 12px Inter;color:var(--ink2);margin-bottom:2px}
 .detail .chat{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .detail .msg{max-width:90%;padding:8px 12px;border-radius:14px;font-size:13.5px;line-height:1.45}
@@ -175,7 +175,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 <body>
 <div class="page">
   <header>
-    <div class="when"><a class="brand" href="/" aria-label="HERE"><img src="/assets/moelogo-288.png" alt="HERE" width="46" height="46"></a><div><div class="app">Personal Assistant – kalender</div><div class="line"><span class="d" id="title"></span><span class="t" id="subtitle"></span></div></div></div>
+    <div class="when"><a class="brand" href="/" aria-label="HERE"><img src="/assets/moelogo-288.png" alt="HERE" width="36" height="36"></a><div><div class="app">Personal Assistant – kalender</div><div class="line"><span class="d" id="title"></span><span class="t" id="subtitle"></span></div></div></div>
     <div class="zoom" id="zoom" role="tablist" aria-label="Zoom"></div>
   </header>
 
@@ -242,7 +242,7 @@ function eventSheet(a,title,meta,body){sheet(`${tag(a)}<h3>${title}</h3><div cla
 
 function frame(svg){
   svg.innerHTML='';
-  const W=mobile()?320:500, H=mobile()?320:310;
+  const W=mobile()?320:600, H=mobile()?320:310;
   svg.setAttribute('viewBox',`${-W} ${-H} ${2*W} ${2*H}`);
   el('rect',{x:-W,y:-H,width:2*W,height:2*H,fill:'transparent'},svg).onclick=()=>setLevel(level+1);
   el('circle',{r:R+16,fill:'#fff',stroke:'var(--line)',class:'disc'},svg).onclick=()=>SEL?closeDetail():setLevel(level-1);
@@ -258,8 +258,8 @@ function callouts(svg,list,c0={}){
       ml.insertAdjacentHTML('beforeend',`<li><span class="n${c.need?' need':''}">${i+1}</span><div><b>${c.l1}</b><br><span class="s">${c.l2}</span></div></li>`)});
     return;
   }
-  if(c0.list){ // one column to the left, in time order; lines from right-half arcs run around the rim
-    const items=[...list].sort((p,q)=>p.t-q.t), G=c0.gap||36, n=items.length, colx=-(R+92);
+  if(c0.list!==false){ // one column to the left, in time order; lines from right-half arcs run around the rim
+    const items=[...list].sort((p,q)=>(p.t??p.a)-(q.t??q.a)), G=c0.gap||36, n=items.length, colx=-(R+92);
     let kb=0,kt=0;
     items.forEach((c,i)=>{
       const y=(i-(n-1)/2)*G, stroke=c.need?'var(--need)':'var(--ink)';
