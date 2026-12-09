@@ -142,6 +142,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .cbub{position:absolute;z-index:4;bottom:calc(100% - 4px);transform:translateX(-12px);background:#fff;border:1px solid #D8CBBE;border-radius:12px;padding:6px 11px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(30,36,48,.10);display:none}
 .cbub::after{content:"";position:absolute;left:10px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid #D8CBBE;border-bottom:1px solid #D8CBBE;transform:rotate(45deg)}
 .cbub.on{display:block}
+.cbub::before{content:"";position:absolute;left:-16px;right:-16px;top:100%;height:34px}
 .cbub .w{color:#B08968;font-size:11.5px;margin-right:6px}
 .cbub:hover{border-color:#B08968}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
@@ -647,14 +648,16 @@ function drawDayLand(){
   // Speech bubble: shows the conversation at the scrubbed time; move up into it and click to open it.
   const bub=document.createElement('div'); bub.className='cbub'; land.appendChild(bub);
   let hideT=null, bubConv=null;
-  const hideBub=()=>{hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null},250)};
+  const hideBub=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null},1200)};
   bub.onmouseenter=()=>clearTimeout(hideT); bub.onmouseleave=hideBub;
   bub.onclick=e=>{e.stopPropagation(); if(bubConv) showDetail(bubConv)};
+  const convAt=t=>CONVS.find(([s0,e0])=>t>=s0-0.15&&t<=e0+0.15);
+  const convOf=([s0,e0,title,id])=>id==='hjulet'?CONV_EV:(convEv[id]||(convEv[id]={a:'udv',s:s0,e:e0,t:title,conv:id}));
   land._bubble=t=>{
-    const c=CONVS.find(([s0,e0])=>t>=s0-0.1&&t<=e0+0.1);
+    const c=convAt(t);
     if(!c){ if(!bub.matches(':hover')) hideBub(); return }
     clearTimeout(hideT);
-    const [s0,e0,title,id]=c; bubConv=id==='hjulet'?CONV_EV:(convEv[id]||(convEv[id]={a:'udv',s:s0,e:e0,t:title,conv:id}));
+    const [s0,e0,title,id]=c; bubConv=convOf(c);
     bub.innerHTML=`<span class="w">${fmt(s0)}</span>${title.replace('Brainstorm: ','Brainstorm: ')}`;
     const r=sv.getBoundingClientRect(); bub.style.left=(X(t)/w*r.width)+'px'; bub.classList.add('on');
   };
@@ -663,7 +666,7 @@ function drawDayLand(){
   let scrubbing=false; sv.addEventListener('mousemove',()=>scrubbing=true);
   document.addEventListener('mousemove',e=>{if(scrubbing&&!sv.contains(e.target)){scrubbing=false;sv.onmouseleave()}});
   sv.onmouseleave=()=>{const c=sv.querySelector('#lcur');c.setAttribute('x1',-10);c.setAttribute('x2',-10);scrub(null);if(!bub.matches(':hover'))hideBub()};
-  sv.onclick=e=>{const t=at(e);const ev=DAY.find(x=>x.s<=t&&t<x.e);if(ev)ev._click()};
+  sv.onclick=e=>{const t=at(e);const c=convAt(t);if(c){e.stopPropagation();return showDetail(convOf(c))}const ev=DAY.find(x=>x.s<=t&&t<x.e);if(ev)ev._click();else if(SEL)closeDetail()};
 }
 function setLevel(l){l=Math.max(0,Math.min(4,l));if(l===level)return;level=l;SEL=null;render()}
 document.getElementById('zoom').innerHTML=LEVELS.map(l=>`<button role="tab">${l}</button>`).join('');
@@ -677,7 +680,7 @@ let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile
 document.addEventListener('click',e=>{
   if(!SEL||sh.classList.contains('on'))return;
   const t=e.target;
-  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub'))return;
+  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub')||t.closest('#land'))return;
   const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
   if(onEvent)return;
   e.stopPropagation();e.preventDefault();closeDetail();
