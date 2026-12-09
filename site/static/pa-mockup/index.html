@@ -12,7 +12,7 @@
    The one accent (raspberry) means only one thing: "kræver dig". The now-hand is ink, like a clock. */
 :root{
   --paper:#F6F7F5; --sheet:#FFFFFF; --ink:#1E2430; --ink2:#566070; --ink3:#9AA1AC; --line:#E1E4E2;
-  --need:#D6336C; --night:#EDF0F4;
+  --need:#D6336C; --night:#F3F5F8;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -29,7 +29,7 @@ header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
 .stage{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin-top:6px}
 .nav{border:0;background:transparent;font-size:30px;line-height:1;color:var(--ink3);cursor:pointer;height:64px;border-radius:8px}
 .nav:hover{color:var(--ink);background:#eceeeb}
-svg.wheel{width:100%;height:auto;display:block;max-width:920px;margin:0 auto;cursor:zoom-out;user-select:none}
+svg.wheel{width:100%;height:auto;display:block;overflow:visible;max-width:980px;margin:0 auto;cursor:zoom-out;user-select:none}
 svg.wheel .disc{cursor:zoom-in}
 svg.wheel .hit{cursor:pointer}
 svg.wheel .hit:hover{opacity:.75}
@@ -152,7 +152,7 @@ function eventSheet(a,title,meta,body){sheet(`${tag(a)}<h3>${title}</h3><div cla
 
 function frame(svg){
   svg.innerHTML='';
-  const W=mobile()?320:450, H=mobile()?320:310;
+  const W=mobile()?320:500, H=mobile()?320:310;
   svg.setAttribute('viewBox',`${-W} ${-H} ${2*W} ${2*H}`);
   el('rect',{x:-W,y:-H,width:2*W,height:2*H,fill:'transparent'},svg).onclick=()=>setLevel(level+1);
   el('circle',{r:R+16,fill:'#fff',stroke:'var(--line)',class:'disc'},svg).onclick=()=>setLevel(level-1);
