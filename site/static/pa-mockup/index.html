@@ -163,9 +163,9 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
       <div id="areasPane">
       <h2>Livsområder</h2>
       <div class="areas" id="cards"></div>
-      <div class="ops" id="ops"></div>
-  <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Peg på et livsområde for at se dets buer i hjulet.</div>
       </div>
+      <div class="ops" id="ops"></div>
+      <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Klik på en aftale for at se den her.</div>
     </aside>
   </div>
 </div>
@@ -294,14 +294,10 @@ const DET={
 let SEL=null;
 function showDetail(ev){
   if(SEL===ev) return closeDetail();
+  if(ev.brief&&!SEL&&level<=1&&ev===baseBrief()) return;
   SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
-  if(ev.brief){
-    det.innerHTML=`<span class="tag" style="--c:#E8B84A"><i></i>Brief</span><h3>${ev.t}</h3><div class="when2">${ev.B.pre}</div>
-    <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p><p>${ev.B.txt.slice(4).join(' ')}</p></div>
-    <div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>`;
-    showEv(null); return;
-  }
+  if(ev.brief){ renderBrief(det,ev,true); showEv(null); return; }
   const D=DET[ev.t]||{rel:[],act:[]};
   det.innerHTML=`<div>${tag(ev.a)}</div><h3>${ev.t}</h3>
   <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
@@ -313,7 +309,22 @@ function showDetail(ev){
   det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>');
   showEv(null);
 }
-function closeDetail(){SEL=null;document.querySelectorAll('.bitem').forEach(b=>b.classList.remove('on'));document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
+function closeDetail(){SEL=null;showBase();showEv(null)}
+// Base state of the right column: on hour and day it is the brief (the evening summary once it exists
+// or the day is over, otherwise the morning brief); on week, month and year it is the life areas.
+const EVENING_AT=21.75;
+function baseBrief(){return NOW>=EVENING_AT?BRIEF_EV.aften:BRIEF_EV.morgen}
+function showBase(){
+  const det=document.getElementById('detail'), ap=document.getElementById('areasPane');
+  if(level<=1){ap.hidden=true;det.hidden=false;renderBrief(det,baseBrief(),false)}
+  else{det.hidden=true;ap.hidden=false;document.querySelectorAll('.bitem').forEach(b=>b.classList.remove('on'))}
+}
+function renderBrief(det,ev,hint){
+  document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
+  det.innerHTML=`<span class="tag" style="--c:#E8B84A"><i></i>Brief</span><h3>${ev.t}</h3><div class="when2">${ev.B.pre}</div>
+    <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p>${ev.B.txt.length>4?`<p>${ev.B.txt.slice(4).join(' ')}</p>`:''}</div>
+    ${hint?'<div class="esc">Klik hvor som helst for at vende tilbage.</div>':''}`;
+}
 const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
@@ -528,7 +539,7 @@ function render(){
   document.getElementById('ops').innerHTML=OPS[L].map(([h,l,n])=>`<button class="${n?'need':''}"><b>${h}</b> ${l}</button>`).join('');
   document.querySelectorAll('#ops button').forEach(o=>o.onclick=()=>o.classList.contains('need')?openNeeds():sheet(`<h3>${o.querySelector('b').textContent}</h3><div class="meta">${o.textContent.replace(o.querySelector('b').textContent,'').trim()}</div><p>Detaljer om driften.</p>${close}`));
   link();
-  drawLand(L); drawBrief(L);
+  drawLand(L); drawBrief(L); showBase();
 }
 // Hover on an arc or a list line: the centre shows the event, the arc stays lit, the rest dims.
 function showEv(ev,h){
@@ -610,7 +621,7 @@ function drawDayLand(){
   sv.onmouseleave=()=>{const c=sv.querySelector('#lcur');c.setAttribute('x1',-10);c.setAttribute('x2',-10);scrub(null)};
   sv.onclick=e=>{const t=at(e);const ev=DAY.find(x=>x.s<=t&&t<x.e);if(ev)ev._click()};
 }
-function setLevel(l){l=Math.max(0,Math.min(4,l));if(l===level)return;level=l;if(SEL)closeDetail();render()}
+function setLevel(l){l=Math.max(0,Math.min(4,l));if(l===level)return;level=l;SEL=null;render()}
 document.getElementById('zoom').innerHTML=LEVELS.map(l=>`<button role="tab">${l}</button>`).join('');
 document.querySelectorAll('#zoom button').forEach((b,i)=>b.onclick=()=>setLevel(i));
 document.getElementById('prev').onclick=document.getElementById('next').onclick=()=>sheet(`<h3>Bladr</h3><p>Pilene bladrer én ${LEVELS[level].toLowerCase()} tilbage eller frem. I mock-uppen bliver du på samme sted.</p>${close}`);
