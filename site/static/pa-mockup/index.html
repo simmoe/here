@@ -18,7 +18,7 @@
 html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
-.page{max-width:1440px;margin:0 auto;padding:18px 24px 24px}
+.page{max-width:1440px;margin:0 auto;padding:18px 56px 24px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:4px}
 .side{padding-top:8px}
 svg.wheel{max-height:calc(100vh - 300px);min-height:380px}
@@ -48,8 +48,9 @@ header{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-ite
 .zoom button{flex:1;text-align:center;border:0;background:transparent;font-weight:500;font-size:13.5px;color:var(--ink2);padding:7px 13px;cursor:pointer;border-right:1px solid var(--line)}
 .zoom button:last-child{border-right:0}
 .zoom button.on{background:var(--ink);color:#fff}
-.stage{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin-top:6px}
-.nav{border:0;background:transparent;font-size:30px;line-height:1;color:var(--ink3);cursor:pointer;height:64px;border-radius:8px}
+.stage{margin-top:6px}
+.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;border:0;background:transparent;font-size:34px;line-height:1;color:var(--ink3);cursor:pointer;width:40px;height:96px;border-radius:10px}
+#prev{left:6px}#next{right:6px}
 .nav:hover{color:var(--ink);background:#eceeeb}
 svg.wheel{width:100%;height:auto;display:block;overflow:visible;max-width:980px;margin:0 auto;cursor:zoom-out;user-select:none}
 svg.wheel .disc{cursor:zoom-in}
@@ -124,7 +125,6 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
-  .stage{grid-template-columns:28px 1fr 28px}
   .mlist{display:block}
   .when .d{font-size:26px}
 }
