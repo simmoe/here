@@ -93,10 +93,22 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .area .l{color:var(--ink2);font-size:13px;margin-top:1px;line-height:1.35}
 .area .l.quiet{color:var(--ink3)}
 .area:hover .h{text-decoration:underline;text-underline-offset:3px}
-.ops{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding:0;font-size:13px;color:var(--ink2)}
-.ops button{border:0;background:none;padding:0;cursor:pointer;color:var(--ink2)}
-.ops button b{color:var(--ink);font-weight:600}
+.detail{max-height:52vh;overflow-y:auto;padding-right:10px;scrollbar-width:thin;overscroll-behavior:contain}
+.ops{margin-top:16px;border-top:1px solid var(--line)}
+.ops button{display:grid;grid-template-columns:14px 1fr;gap:0 8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 0;cursor:pointer;text-align:left}
+.ops button i{width:8px;height:8px;border-radius:50%;margin-top:6px;background:#9FC9A0}
+.ops button.need i{background:var(--need)}
+.ops button.warn i{background:#E0A43A}
+.ops button b{font-weight:600;font-size:13.5px;color:var(--ink)}
 .ops button.need b{color:var(--need)}
+.ops button span{grid-column:2;color:var(--ink2);font-size:12.5px}
+.ops button:hover b,.ops button.on b{text-decoration:underline;text-underline-offset:3px}
+.oprow{display:grid;grid-template-columns:12px 1fr auto;gap:2px 8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:baseline}
+.oprow i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.oprow .r{color:var(--ink3);font-size:12px;text-align:right}
+.oprow .s{grid-column:2/4;color:var(--ink2);font-size:12.5px}
+.oprow .btns{grid-column:2/4;margin-top:6px}
+.oprow .btns button{padding:5px 11px;font-size:12.5px}
 .foot{margin-top:14px;color:var(--ink3);font-size:12px}
 .sheet{position:fixed;inset:0;background:rgba(30,36,48,.32);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
@@ -326,13 +338,14 @@ const DET={
  'Fællesbandet øver':{src:'Kalenderen «Simon & Anna»',where:'Baboska',st:'I aften',rel:[['Sætliste','Fredagens koncert, 14 numre'],['Akkorder','faellesbandet.web.app']],note:'Ny version af nummer 9 skal prøves.',act:[['Åbn sætlisten',1]]},
  'Samtale med Claude':{src:'Claude, personal-assistant',where:'',st:'Afsluttet',rel:[['Beslutninger','Livsområder i højre kolonne, sedler som liste i tidsrækkefølge'],['Åbent','Hvad sker der ved klik i måned og år']],note:'Hjulet er motivet, kortene er livsområderne. Detaljekortet erstatter popup-vinduet.',act:[['Åbn samtalen',1]]}
 };
-let SEL=null;
+let SEL=null; const opsEv={};
 function showDetail(ev){
   if(SEL===ev) return closeDetail();
   if(ev.brief&&!SEL&&level<=1&&ev===baseBrief()) return;
   SEL=ev; const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
   if(ev.brief){ renderBrief(det,ev,true); showEv(null); return; }
+  if(ev.ops){ renderOps(det,ev.ops); document.querySelectorAll('#ops button').forEach(b=>b.classList.toggle('on',b.dataset.k===ev.ops)); det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage.</div>'); showEv(null); return; }
   if(ev.seg){
     const sib=SEGS.filter(x=>x.cid===ev.cid), prev=sib[ev.i-1], next=sib[ev.i+1];
     det.innerHTML=`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude · ${ev.conv}</span><h3>${ev.t}</h3>
@@ -356,7 +369,7 @@ function showDetail(ev){
   showEv(null);
 }
 function hiSeg(g){const b=document.getElementById('segband');if(!b)return;const w=760,pad=14,X=t=>pad+t/24*(w-2*pad);if(!g){b.setAttribute('x',-10);b.setAttribute('width',0);return}b.setAttribute('x',X(g.s));b.setAttribute('width',X(g.e)-X(g.s))}
-function closeDetail(){hiSeg(null);SEL=null;showBase();showEv(null)}
+function closeDetail(){hiSeg(null);document.querySelectorAll('#ops button').forEach(b=>b.classList.remove('on'));SEL=null;showBase();showEv(null)}
 // Base state of the right column: on hour and day it is the brief (the evening summary once it exists
 // or the day is over, otherwise the morning brief); on week, month and year it is the life areas.
 const EVENING_AT=21.75;
@@ -436,7 +449,7 @@ function drawDay(svg){
   el('circle',{cx:h2x,cy:h2y,r:3.5,fill:'var(--ink)'},svg);
   el('circle',{r:rc,fill:'#fff',stroke:'var(--line)',class:'disc'},svg).onclick=()=>SEL?closeDetail():setLevel(level-1);
   txt(svg,0,-14,'11.06','c1',34).id='ct1'; txt(svg,0,10,'Næste om 1 t 9 min','c2').id='ct2'; el('line',{id:'scrubhand',x1:0,y1:0,x2:0,y2:0,stroke:'var(--ink3)','stroke-width':1.5,'stroke-dasharray':'3 3'},svg);
-  hit(txt(svg,0,32,'3 kræver dig','c3'),openNeeds);
+  hit(txt(svg,0,32,'3 kræver dig','c3'),()=>showDetail(opsEv.needs||(opsEv.needs={ops:'needs'})));
   callouts(svg,[...DAY.map(ev=>({ev,t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
@@ -584,13 +597,32 @@ const CARDS={
   Måned:{und:'Juleafslutning den 18.',mus:'Koncert den 11.',fam:'Juleaften hos Åsa',anna:'Nytår i Søborg',udv:'Personal Assistant: planen er klar',oko:'Tjek restskat før den 31.',have:'',syn:'1 opslag planlagt'},
   År:{und:'4 hold, skoleåret 26/27',laer:'Laseren: godkendelse i gang',tlf:'6 bestyrelsesmøder',udv:'4 projekter, 2 nye',mus:'9 koncerter',have:'Drivhuset blev bygget i maj',syn:'14 opslag på LinkedIn',hjem:'6 udlejninger'}
 };
-const OPS={
-  Time:[['Kræver dig','1',1],['Assistenter','alle kører']],
-  Dag:[['Kræver dig','3',1],['Beskeder','2 ulæste i Messenger'],['Assistenter','1 fejl kl. 7.30'],['Websites','alle 9 oppe']],
-  Uge:[['Kræver dig','4',1],['Frister','karakterer fredag'],['Assistenter','alle kører'],['Websites','alle 9 oppe']],
-  Måned:[['Frister','5 i december'],['Assistenter','2 fejl i måneden'],['Websites','alle 9 oppe']],
-  År:[['Assistenter','14 job'],['Websites','9 sites']]
+// Operations: one line per thing, written as the actual state. Lines that need action are coloured.
+const OPROWS={
+  needs:{cls:'need',txt:'3 ting kræver dig',sub:'Ældst: intet svar om laseren (1 dag)'},
+  msg:{cls:'warn',txt:'2 ulæste beskeder i Messenger',sub:'Fællesbandet og haveforeningen'},
+  assist:{cls:'warn',txt:'Outlook er logget ud',sub:'Outlook-assistenten har ikke kørt siden 7.30'},
+  web:{cls:'ok',txt:'Alle 9 websites er oppe',sub:'Seneste deploy: here kl. 10.52'}
 };
+const OPS={Time:['needs','assist'],Dag:['needs','msg','assist','web'],Uge:['needs','assist','web'],Måned:['assist','web'],År:['assist','web']};
+const JOBLIST=[['#E8B84A','Morgenbrief','6.50','skrev briefen','i morgen 6.50'],['#7A8590','Loginkontrol','7.30','Outlook logget ud','14.00',1],['#1F5FA8','Outlook','7.30','kunne ikke komme ind','når du er logget ind',1],['#6264A7','Teams','11.00','1 mødeforslag','12.00'],['#D0563F','Gmail','10.00','1 aftale fundet','14.00'],['#5FA35A','SMS','9.30','intet nyt','12.30'],['#C2577F','Messenger','10.30','1 opgave fundet','13.30'],['#3E8E7E','Skolekalender','6.00','ingen ændringer','12.00'],['#D9822B','Opgaver og frister','6.00','1 frist i dag','i morgen 6.00'],['#8A5A83','Aftenopsamling','i går 21.45','skrev opsamlingen','21.45']];
+const SITES=[['here','10.52','120 ms'],['Teknikfag DDU','i går','180 ms'],['Informatik C','i går','150 ms'],['Fællesbandet','8. dec.','140 ms'],['Fokus','7. dec.','210 ms'],['Min økonomi','5. dec.','160 ms'],['SOP','2. dec.','130 ms'],['NV-forløb','28. nov.','170 ms'],['Chord','20. nov.','150 ms']];
+function renderOps(det,k){
+  const head=(t,sub)=>`<span class="tag" style="--c:var(--ink3)"><i></i>Drift</span><h3>${t}</h3><div class="when2">${sub}</div>`;
+  if(k==='needs') det.innerHTML=head('3 ting kræver dig','Ældste øverst')+`
+   <div class="oprow"><i style="background:var(--need)"></i><b>Intet svar om laseren endnu</b><span class="r">1 dag</span><span class="s">Mail med tre bilag sendt i går 12.20.</span><div class="btns"><button class="pri">Skriv en påmindelse</button><button>Vent til i morgen</button></div></div>
+   <div class="oprow"><i style="background:var(--need)"></i><b>Bestyrelsesmøde onsdag 14.00?</b><span class="r">11.02</span><span class="s">Foreløbigt fra Teams.</span><div class="btns"><button class="pri">Ja</button><button>Nej</button></div></div>
+   <div class="oprow"><i style="background:var(--need)"></i><b>Svarudkast i Teams</b><span class="r">11.02</span><span class="s">«Det er en aftale. Vi ses kl. 14.»</span><div class="btns"><button class="pri">Send</button><button>Ret</button></div></div>`;
+  if(k==='msg') det.innerHTML=head('2 ulæste beskeder i Messenger','Du svarer selv; jeg holder øje med opgaver')+`
+   <div class="oprow"><i style="background:#C2577F"></i><b>Fællesbandet</b><span class="r">10.12</span><span class="s">«Kan vi tage nummer 9 i en lavere toneart fredag?» Jeg har lagt det som en note på koncerten.</span></div>
+   <div class="oprow"><i style="background:#C2577F"></i><b>Haveforeningen</b><span class="r">9.40</span><span class="s">«Fællesarbejde lørdag kl. 10.» Ikke i kalenderen endnu.</span><div class="btns"><button class="pri">Læg lørdag 10 i kalenderen</button></div></div>
+   <div class="btns"><button>Åbn Messenger</button></div>`;
+  if(k==='assist') det.innerHTML=head('Outlook er logget ud','Outlook-assistenten har ikke kørt siden 7.30')+`
+   <p class="prose" style="margin-top:10px">Indtil du logger ind, ser jeg ikke nye arbejdsmails, og to kørsler er sprunget over. Login-siden står åben i Chrome på ny-mac.</p>
+   <div class="btns"><button class="pri">Vis login-siden på ny-mac</button><button>Prøv igen nu</button></div>
+   <h2 style="margin-top:18px">Alle assistenter</h2>`+JOBLIST.map(([c,n,last,res,next,bad])=>`<div class="oprow"><i style="background:${bad?'#E0A43A':c}"></i><b>${n}</b><span class="r">${last}</span><span class="s">${res}. Næste: ${next}.</span></div>`).join('');
+  if(k==='web') det.innerHTML=head('Alle 9 websites er oppe','Tjekket for 4 minutter siden')+SITES.map(([n,dep,ms])=>`<div class="oprow"><i style="background:#5FA35A"></i><b>${n}</b><span class="r">${ms}</span><span class="s">Seneste deploy: ${dep}.</span></div>`).join('')+`<p class="prose" style="margin-top:12px;color:var(--ink2)">Går et site ned, kommer det øverst her og i Telegram.</p>`;
+}
 
 function render(){
   const L=LEVELS[level];
@@ -601,8 +633,8 @@ function render(){
   const C=CARDS[L];
   document.getElementById('cards').innerHTML=Object.entries(C).map(([a,l])=>`<button class="area" style="--c:${AREAS[a].c}" data-a="${a}"><div class="h">${AREAS[a].n}</div><div class="l${l?'':' quiet'}">${l||'Intet i dag'}</div></button>`).join('');
   document.querySelectorAll('.area').forEach(c=>c.onclick=()=>{const a=c.dataset.a;sheet(`${tag(a)}<h3>${AREAS[a].n}</h3><div class="meta">${L.toLowerCase()}: ${C[a]||'intet planlagt'}</div><p>Alt i livsområdet på dette zoomniveau:</p><ul><li>Aftaler og frister</li><li>Opgaver uden dato</li><li>Projekter og deres næste skridt</li><li>Noter fra samtalerne med Claude</li></ul>${close}`)});
-  document.getElementById('ops').innerHTML=OPS[L].map(([h,l,n])=>`<button class="${n?'need':''}"><b>${h}</b> ${l}</button>`).join('');
-  document.querySelectorAll('#ops button').forEach(o=>o.onclick=()=>o.classList.contains('need')?openNeeds():sheet(`<h3>${o.querySelector('b').textContent}</h3><div class="meta">${o.textContent.replace(o.querySelector('b').textContent,'').trim()}</div><p>Detaljer om driften.</p>${close}`));
+  document.getElementById('ops').innerHTML=OPS[L].map(k=>{const o=OPROWS[k];return `<button class="${o.cls}" data-k="${k}"><i></i><b>${o.txt}</b><span>${o.sub}</span></button>`}).join('');
+  document.querySelectorAll('#ops button').forEach(o=>o.onclick=()=>showDetail(opsEv[o.dataset.k]||(opsEv[o.dataset.k]={ops:o.dataset.k})));
   link();
   drawLand(L); drawBrief(L); showBase();
 }
@@ -651,7 +683,7 @@ function link(){
 function openNeeds(){sheet(`<span class="tag" style="--c:var(--need)"><i></i>Kræver dig</span><h3>3 ting venter</h3><ul>
 <li><b>Nr. 21.</b> Bestyrelsesmøde onsdag 14.00, foreløbigt fra Teams.<div class="btns"><button class="pri" data-close>Ja</button><button data-close>Nej</button></div></li>
 <li><b>Nr. 19.</b> Svarudkast i Teams: «Det er en aftale.»<div class="btns"><button class="pri" data-close>Send</button><button data-close>Ret</button></div></li>
-<li><b>Nr. 14.</b> Rasmus har ikke svaret om laseren. Det er 1 dag siden.</li></ul>${close}`)}
+<li><b>Nr. 14.</b> Intet svar om laseren endnu. Det er 1 dag siden.</li></ul>${close}`)}
 function drawLand(L){
   if(L==='Dag') return drawDayLand();
   document.getElementById('land').classList.remove('scrub');
@@ -715,7 +747,7 @@ let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile
 document.addEventListener('click',e=>{
   if(!SEL||sh.classList.contains('on'))return;
   const t=e.target;
-  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub')||t.closest('#land'))return;
+  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('.cbub')||t.closest('#land')||t.closest('#ops'))return;
   const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
   if(onEvent)return;
   e.stopPropagation();e.preventDefault();closeDetail();
