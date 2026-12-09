@@ -40,12 +40,12 @@ svg.wheel.focus [data-a]{opacity:.12;transition:opacity .12s}
 svg.wheel.focus [data-a].on{opacity:1}
 .area.lit .h{text-decoration:underline;text-underline-offset:3px}
 .area.lit{background:#fff}
-@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}svg.wheel{max-height:none}}
-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+@media (max-width:1000px){header{grid-template-columns:minmax(0,1fr)}.zoom{max-width:420px}.layout{grid-template-columns:minmax(0,1fr)}svg.wheel{max-height:none}}
+header{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:end}
 .when .d{font-family:Fraunces,serif;font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.05}
 .when .t{color:var(--ink2);font-size:14px;margin-top:4px}
-.zoom{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
-.zoom button{border:0;background:transparent;font-weight:500;font-size:13.5px;color:var(--ink2);padding:7px 13px;cursor:pointer;border-right:1px solid var(--line)}
+.zoom{display:flex;width:100%;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--sheet)}
+.zoom button{flex:1;text-align:center;border:0;background:transparent;font-weight:500;font-size:13.5px;color:var(--ink2);padding:7px 13px;cursor:pointer;border-right:1px solid var(--line)}
 .zoom button:last-child{border-right:0}
 .zoom button.on{background:var(--ink);color:#fff}
 .stage{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin-top:6px}
@@ -145,7 +145,6 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
         <svg class="wheel" id="wheel"></svg>
         <button class="nav" id="next" aria-label="Næste">›</button>
       </div>
-      <div class="selbar" id="selbar"><button id="selclose">× Vis hele dagen igen</button></div>
       <ol class="mlist" id="mlist"></ol>
       <div class="bottom">
         <div class="landscape" id="land"></div>
@@ -287,20 +286,17 @@ function showDetail(ev){
   if(SEL===ev) return closeDetail();
   SEL=ev; const D=DET[ev.t]||{rel:[],act:[]}, a=AREAS[ev.a];
   const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
-  det.innerHTML=`<div class="bar"><button class="back" id="back">← Tilbage til dagen</button><button class="x" id="x" aria-label="Luk">×</button></div>
-  <div>${tag(ev.a)}</div><h3>${ev.t}</h3>
+  det.innerHTML=`<div>${tag(ev.a)}</div><h3>${ev.t}</h3>
   <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
   <span class="status${D.need?' need':''}">${D.st||''}</span>
   <dl><div><dt>Kilde</dt><dd>${D.src||'Google Kalender'}</dd></div>${D.rel.map(([k,v])=>`<div><dt>${k}</dt><dd><a href="#" onclick="return false">${v}</a></dd></div>`).join('')}</dl>
   ${D.draft?`<h2 style="margin-top:16px">Svarudkast</h2><div class="draft">${D.draft}</div>`:''}
   ${D.note!==undefined&&!D.draft?`<h2 style="margin-top:16px">Note</h2><textarea placeholder="Skriv en note til aftalen">${D.note||''}</textarea>`:''}
   <div class="btns">${D.act.map(([t,pri])=>`<button class="${pri?'pri':''}">${t}</button>`).join('')}</div>`;
-  det.querySelector('#back').onclick=det.querySelector('#x').onclick=closeDetail;
-  det.insertAdjacentHTML('beforeend','<div class="esc">Esc, klik i hjulets midte eller på aftalen igen lukker også kortet.</div>');
-  document.getElementById('selbar').classList.add('on');
+  det.insertAdjacentHTML('beforeend','<div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>');
   showEv(null);
 }
-function closeDetail(){SEL=null;document.getElementById('selbar').classList.remove('on');document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
+function closeDetail(){SEL=null;document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
 const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
@@ -605,7 +601,16 @@ document.getElementById('prev').onclick=document.getElementById('next').onclick=
 let lock=0;
 document.getElementById('wheel').addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-lock<450)return;lock=n;setLevel(level+(e.deltaY>0?1:-1))},{passive:false});
 let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile){lastMobile=mobile();render()}});
-document.getElementById('selclose').onclick=()=>closeDetail();
+// While an event is open, a click anywhere outside the card returns to the day without zooming.
+// Clicking an event (the same one closes it, another one switches) and the zoom switch still work normally.
+document.addEventListener('click',e=>{
+  if(!SEL||sh.classList.contains('on'))return;
+  const t=e.target;
+  if(t.closest('#detail')||t.closest('#zoom'))return;
+  const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
+  if(onEvent)return;
+  e.stopPropagation();e.preventDefault();closeDetail();
+},true);
 render();
 </script>
 </body>
