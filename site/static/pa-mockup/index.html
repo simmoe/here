@@ -98,8 +98,16 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .tip span{color:#C9CED6}
 .detail{animation:none}
 @media (prefers-reduced-motion:no-preference){.detail{animation:slidein .18s ease-out}@keyframes slidein{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}}
-.detail .back{border:0;background:none;padding:0;color:var(--ink2);cursor:pointer;font-size:13px;margin-bottom:12px}
-.detail .back:hover{color:var(--ink)}
+.detail .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.detail .back{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px 6px 10px;color:var(--ink);cursor:pointer;font-size:13.5px;font-weight:500}
+.detail .back:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.detail .x{border:0;background:none;font-size:22px;line-height:1;color:var(--ink3);cursor:pointer;padding:4px 6px;border-radius:6px}
+.detail .x:hover{color:var(--ink);background:#eceeeb}
+.detail .esc{color:var(--ink3);font-size:12px;margin-top:14px}
+.selbar{display:none;justify-content:center;margin-top:2px}
+.selbar.on{display:flex}
+.selbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer;color:var(--ink2)}
+.selbar button:hover{color:var(--ink);border-color:var(--ink)}
 .detail h3{font-family:Fraunces,serif;font-weight:600;font-size:24px;line-height:1.15;margin:6px 0 4px}
 .detail .when2{font-size:14px;color:var(--ink2)}
 .detail .status{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:#EEF0EE;color:var(--ink)}
@@ -136,6 +144,7 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
         <svg class="wheel" id="wheel"></svg>
         <button class="nav" id="next" aria-label="Næste">›</button>
       </div>
+      <div class="selbar" id="selbar"><button id="selclose">× Vis hele dagen igen</button></div>
       <ol class="mlist" id="mlist"></ol>
       <div class="bottom">
         <div class="landscape" id="land"></div>
@@ -186,7 +195,7 @@ function hit(node,fn,t){if(t)node.dataset.tip=t;node.classList.add('hit');node.s
 const box=document.getElementById('box'), sh=document.getElementById('sheet');
 function sheet(html){box.innerHTML=html;sh.classList.add('on');box.querySelector('button')?.focus()}
 sh.onclick=e=>{if(e.target===sh||e.target.closest('[data-close]'))sh.classList.remove('on')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')sh.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sh.classList.contains('on'))sh.classList.remove('on');else if(SEL)closeDetail()}});
 const close='<div class="btns"><button data-close>Luk</button></div>';
 const tag=(a,extra='')=>`<span class="tag" style="--c:${AREAS[a].c}"><i></i>${AREAS[a].n}${extra}</span>`;
 function eventSheet(a,title,meta,body){sheet(`${tag(a)}<h3>${title}</h3><div class="meta">${meta}</div>${body||'<p>Kilde: Google Kalender.</p>'}${close}`)}
@@ -196,7 +205,7 @@ function frame(svg){
   const W=mobile()?320:500, H=mobile()?320:310;
   svg.setAttribute('viewBox',`${-W} ${-H} ${2*W} ${2*H}`);
   el('rect',{x:-W,y:-H,width:2*W,height:2*H,fill:'transparent'},svg).onclick=()=>setLevel(level+1);
-  el('circle',{r:R+16,fill:'#fff',stroke:'var(--line)',class:'disc'},svg).onclick=()=>setLevel(level-1);
+  el('circle',{r:R+16,fill:'#fff',stroke:'var(--line)',class:'disc'},svg).onclick=()=>SEL?closeDetail():setLevel(level-1);
 }
 // Callouts: anchor dot on the arc → radial line out past the ring → elbow to a text column.
 // Labels on each side are pushed apart so they never collide. On mobile they become a numbered list.
@@ -274,9 +283,10 @@ const DET={
 };
 let SEL=null;
 function showDetail(ev){
+  if(SEL===ev) return closeDetail();
   SEL=ev; const D=DET[ev.t]||{rel:[],act:[]}, a=AREAS[ev.a];
   const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
-  det.innerHTML=`<button class="back" id="back">‹ Livsområder</button>
+  det.innerHTML=`<div class="bar"><button class="back" id="back">← Tilbage til dagen</button><button class="x" id="x" aria-label="Luk">×</button></div>
   <div>${tag(ev.a)}</div><h3>${ev.t}</h3>
   <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
   <span class="status${D.need?' need':''}">${D.st||''}</span>
@@ -284,10 +294,12 @@ function showDetail(ev){
   ${D.draft?`<h2 style="margin-top:16px">Svarudkast</h2><div class="draft">${D.draft}</div>`:''}
   ${D.note!==undefined&&!D.draft?`<h2 style="margin-top:16px">Note</h2><textarea placeholder="Skriv en note til aftalen">${D.note||''}</textarea>`:''}
   <div class="btns">${D.act.map(([t,pri])=>`<button class="${pri?'pri':''}">${t}</button>`).join('')}</div>`;
-  det.querySelector('#back').onclick=closeDetail;
+  det.querySelector('#back').onclick=det.querySelector('#x').onclick=closeDetail;
+  det.insertAdjacentHTML('beforeend','<div class="esc">Esc, klik i hjulets midte eller på aftalen igen lukker også kortet.</div>');
+  document.getElementById('selbar').classList.add('on');
   showEv(null);
 }
-function closeDetail(){SEL=null;document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
+function closeDetail(){SEL=null;document.getElementById('selbar').classList.remove('on');document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
 const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
@@ -592,6 +604,7 @@ document.getElementById('prev').onclick=document.getElementById('next').onclick=
 let lock=0;
 document.getElementById('wheel').addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-lock<450)return;lock=n;setLevel(level+(e.deltaY>0?1:-1))},{passive:false});
 let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile){lastMobile=mobile();render()}});
+document.getElementById('selclose').onclick=()=>closeDetail();
 render();
 </script>
 </body>
