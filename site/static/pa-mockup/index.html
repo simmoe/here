@@ -208,6 +208,11 @@ svg.wheel .ghost{fill:var(--ink);fill-opacity:.06;stroke:var(--ink);stroke-width
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;display:flex;gap:16px;align-items:center;z-index:30;transition:opacity .2s,transform .2s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+.btabs{display:flex;gap:18px;margin:2px 0 4px}
+.btabs button{border:0;background:none;padding:0 0 4px;font:600 21px/1.2 Inter;letter-spacing:-.012em;color:var(--ink3);cursor:pointer;border-bottom:2px solid transparent}
+.btabs button:hover{color:var(--ink2)}
+.btabs button.on{color:var(--ink);border-color:var(--ink)}
+.briefs:empty{display:none}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
@@ -454,9 +459,11 @@ function showBase(){
 }
 function renderBrief(det,ev,hint){
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
-  det.innerHTML=`<span class="tag" style="--c:#E8B84A"><i></i>Brief</span><h3>${ev.t}</h3><div class="when2">${ev.B.pre}</div>
+  const tabs=level<=1?`<div class="btabs">${[BRIEF_EV.morgen,BRIEF_EV.aften].map(b=>`<button class="${b===ev?'on':''}" data-k="${b===BRIEF_EV.morgen?'morgen':'aften'}">${b.t}</button>`).join('')}</div>`:`<h3>${ev.t}</h3>`;
+  det.innerHTML=`${tabs}<div class="when2">${ev.B.pre}</div>
     <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p>${ev.B.txt.length>4?`<p>${ev.B.txt.slice(4).join(' ')}</p>`:''}</div>
-    ${hint?'<div class="esc">Klik hvor som helst for at vende tilbage.</div>':''}`;
+    ${hint&&level>1?'<div class="esc">Klik hvor som helst for at vende tilbage.</div>':''}`;
+  det.querySelectorAll('.btabs button').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=BRIEF_EV[b.dataset.k];if(t===baseBrief())closeDetail();else showDetail(t)});
 }
 // Conversations are split into sections (afsnit). The timeline shows sections; a click opens the section summary.
 const CONVDEF=[
@@ -733,15 +740,15 @@ function scrub(h){
 }
 const BRIEF={
   morgen:{pre:'Morgenbrief, skrevet 6.50',txt:['Dagen er tæt mellem 12 og 15.','Bestyrelsesmødet kl. 14 er kun foreløbigt og venter på dit ja.','Outlook var logget ud i morges; linket ligger i Telegram.','I aften øver Fællesbandet på Baboska, så Emmy skal hentes allerede 16.30.','Fra Teams: to elever har spurgt til fristen for ER-diagrammet; der ligger et svarudkast.','I Gmail kom en bekræftelse på sætlisten til fredag, og den er lagt ind under Musik.','Kørselsindberetningen har frist i dag; den tager et kvarter og passer ind efter frokost.','Vejret i Valbyparken er tørt i morgen eftermiddag, hvis du vil nå haven før weekenden.']},
-  aften:{pre:'Aftenopsamlingen skrives kl. 21.45. Sådan så den ud i går:',txt:['Du nåede begge lektioner og fik sendt mailen til Rasmus med bilagene.','To ting gled: forberedelse til Programmering B og indberetning af kørsel.','I morgen starter 8.15, og der er ingen aftenaftaler.','Assistenterne kørte 46 gange; én fejlede, fordi Outlook var logget ud.','Ugen ser stadig tæt ud onsdag og fredag, men torsdag aften er fri.','Ny regel fra i dag: aftaler fra bestyrelsen lægges under Tekniklærerforeningen.']}
+  aften:{pre:'Aftenbriefen skrives kl. 21.45. Sådan så den ud i går:',txt:['Du nåede begge lektioner og fik sendt mailen til Rasmus med bilagene.','To ting gled: forberedelse til Programmering B og indberetning af kørsel.','I morgen starter 8.15, og der er ingen aftenaftaler.','Assistenterne kørte 46 gange; én fejlede, fordi Outlook var logget ud.','Ugen ser stadig tæt ud onsdag og fredag, men torsdag aften er fri.','Ny regel fra i dag: aftaler fra bestyrelsen lægges under Tekniklærerforeningen.']}
 };
 const BRIEF_EV={
   morgen:{brief:1,t:'Morgenbrief',w:'skrevet 6.50',B:BRIEF.morgen},
-  aften:{brief:1,t:'Aftenopsamling',w:'kl. 21.45',B:BRIEF.aften}
+  aften:{brief:1,t:'Aftenbrief',w:'kl. 21.45',B:BRIEF.aften}
 };
 function drawBrief(L){
   const box=document.getElementById('briefs');
-  const items=L==='Dag'?[BRIEF_EV.morgen,BRIEF_EV.aften]:[{brief:1,t:TXT[L].bm.split(',')[0],w:(TXT[L].bm.split(',')[1]||'').trim(),B:{pre:TXT[L].bm,txt:TXT[L].brief}}];
+  const items=(L==='Dag'||L==='Time')?[]:[{brief:1,t:TXT[L].bm.split(',')[0],w:(TXT[L].bm.split(',')[1]||'').trim(),B:{pre:TXT[L].bm,txt:TXT[L].brief}}];
   box.innerHTML='';
   items.forEach(ev=>{const b=document.createElement('button');b.className='bitem';b.innerHTML=`<b>${ev.t}</b><span class="w">${ev.w}</span><span class="pv">${ev.B.txt[0]}</span>`;b.onclick=()=>showDetail(ev);ev._btn=b;box.appendChild(b)});
 }
