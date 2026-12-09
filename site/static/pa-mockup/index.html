@@ -139,9 +139,9 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .detail .msg.me{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
 .detail .msg.me .t{color:#AEB6C2}
 .detail .msg.cl{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
-.cbub{position:absolute;z-index:4;bottom:calc(100% - 4px);transform:translateX(-12px);background:#fff;border:1px solid #D8CBBE;border-radius:12px;padding:6px 11px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(30,36,48,.10);display:none}
+.cbub{position:absolute;z-index:4;bottom:calc(100% - 4px);transform:translateX(-12px);background:#fff;border:1px solid #D8CBBE;border-radius:12px;padding:6px 11px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(30,36,48,.10);display:block;opacity:0;pointer-events:none;transition:opacity .18s ease-out}
 .cbub::after{content:"";position:absolute;left:10px;bottom:-6px;width:10px;height:10px;background:#fff;border-right:1px solid #D8CBBE;border-bottom:1px solid #D8CBBE;transform:rotate(45deg)}
-.cbub.on{display:block}
+.cbub.on{opacity:1;pointer-events:auto;transition:opacity .06s}
 .cbub::before{content:"";position:absolute;left:-16px;right:-16px;top:100%;height:34px}
 .cbub .w{color:#B08968;font-size:11.5px;margin-right:6px}
 .cbub:hover{border-color:#B08968}
@@ -677,7 +677,7 @@ function drawDayLand(){
   // Speech bubble: shows the conversation at the scrubbed time; move up into it and click to open it.
   const bub=document.createElement('div'); bub.className='cbub'; land.appendChild(bub);
   let hideT=null, bubConv=null;
-  const hideBub=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null;hiSeg(SEL&&SEL.seg?SEL:null)},1200)};
+  const hideBub=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{bub.classList.remove('on');bubConv=null;hiSeg(SEL&&SEL.seg?SEL:null)},80)};
   bub.onmouseenter=()=>clearTimeout(hideT); bub.onmouseleave=hideBub;
   bub.onclick=e=>{e.stopPropagation(); if(bubConv) showDetail(bubConv)};
   const convAt=t=>SEGS.find(g=>t>=g.s-0.08&&t<g.e+0.08);
