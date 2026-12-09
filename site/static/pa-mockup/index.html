@@ -288,7 +288,7 @@ function showDetail(ev){
   document.querySelectorAll('.bitem').forEach(b=>b.classList.toggle('on',ev._btn===b));
   if(ev.brief){
     det.innerHTML=`<span class="tag" style="--c:#E8B84A"><i></i>Brief</span><h3>${ev.t}</h3><div class="when2">${ev.B.pre}</div>
-    <div class="prose">${ev.B.txt.map(t=>`<p>${t}</p>`).join('')}</div>
+    <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p><p>${ev.B.txt.slice(4).join(' ')}</p></div>
     <div class="esc">Klik hvor som helst for at vende tilbage til dagen.</div>`;
     showEv(null); return;
   }
