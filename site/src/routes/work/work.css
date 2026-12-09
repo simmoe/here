@@ -773,6 +773,14 @@ a.w-eyebrow-link:hover {
 	background: #2f9e62;
 }
 
+.w-status[data-status='i gang']::before {
+	background: var(--accent);
+}
+
+.w-status[data-status='flyttet']::before {
+	background: #2f9e62;
+}
+
 /* ---------- Idea grid ---------- */
 .w-filters {
 	display: grid;
