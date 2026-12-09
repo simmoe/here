@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Personal Assistant – mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f3ee; --ink:#2e2c27; --ink2:#5d5a53; --ink3:#97938a; --line:#e2ddd4; --card:#fffdf9;
+  --accent:#c6613f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1040px;margin:0 auto;padding:18px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.when .d{font-family:Fraunces,serif;font-weight:600;font-size:26px;letter-spacing:-.01em;line-height:1.1}
+.when .t{color:var(--ink2);font-size:14px;margin-top:2px}
+.zoom{display:flex;gap:2px;background:#ece7df;border-radius:999px;padding:3px}
+.zoom button{border:0;background:transparent;font:500 13px Inter;color:var(--ink2);padding:6px 11px;border-radius:999px;cursor:pointer}
+.zoom button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stage{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin-top:10px}
+.nav{border:0;background:transparent;font-size:26px;color:var(--ink3);cursor:pointer;height:60px}
+.nav:hover{color:var(--ink)}
+.wheelwrap{position:relative;width:100%;max-width:640px;margin:0 auto;aspect-ratio:1/1}
+svg.wheel{width:100%;height:100%;display:block;overflow:visible;cursor:zoom-out}
+svg.wheel .disc{cursor:zoom-in}
+svg.wheel .hit{cursor:pointer}
+svg.wheel .hit:hover{filter:brightness(.92)}
+.hint{text-align:center;color:var(--ink3);font-size:12px;margin-top:4px}
+.callout{font:500 11.5px Inter;fill:var(--ink)}
+.callout .sub{fill:var(--ink2);font-weight:400}
+.center1{font-family:Fraunces,serif;font-weight:600;fill:var(--ink)}
+.center2{font:400 12px Inter;fill:var(--ink2)}
+.center3{font:600 12px Inter;fill:var(--accent)}
+.landscape{margin:6px auto 0;max-width:840px}
+.landscape svg{width:100%;height:auto;display:block}
+.brief{max-width:760px;margin:4px auto 18px;font-family:Fraunces,serif;font-size:19px;line-height:1.45;text-align:center;color:var(--ink)}
+.brief span{border-bottom:1.5px solid transparent;cursor:pointer}
+.brief span:hover{border-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;cursor:pointer;position:relative;transition:transform .12s}
+.card:hover{transform:translateY(-1px)}
+.card .h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px}
+.card .sw{width:10px;height:10px;border-radius:3px;flex:none}
+.card .l{color:var(--ink2);font-size:13px;margin-top:5px}
+.card.drift{background:transparent;border-style:dashed}
+.section{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin:22px 0 8px}
+.sheet{position:fixed;inset:0;background:rgba(46,44,39,.28);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);width:min(560px,100%);border-radius:18px 18px 0 0;padding:18px 20px 28px;max-height:80vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.12)}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:18px}}
+.box h3{margin:0 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:21px}
+.box .meta{color:var(--ink2);font-size:13px;margin-bottom:10px}
+.box ul{padding-left:18px;margin:6px 0}
+.box .btns{display:flex;gap:8px;margin-top:12px}
+.box .btns button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px;font:500 13px Inter;cursor:pointer}
+.box .btns button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#efe9df;color:var(--ink2);margin-right:4px}
+.mock{position:fixed;left:10px;bottom:10px;font-size:11px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="when"><div class="d" id="title"></div><div class="t" id="subtitle"></div></div>
+    <div class="zoom" id="zoom"></div>
+  </header>
+
+  <div class="stage">
+    <button class="nav" id="prev" aria-label="Forrige">‹</button>
+    <div class="wheelwrap"><svg class="wheel" id="wheel" viewBox="-330 -330 660 660"></svg></div>
+    <button class="nav" id="next" aria-label="Næste">›</button>
+  </div>
+  <div class="hint">Klik inde i cirklen for at zoome ind · klik udenfor for at zoome ud · tryk på buer og prikker</div>
+
+  <div class="landscape" id="land"></div>
+  <p class="brief" id="brief"></p>
+
+  <div class="section" id="areasTitle">Livsområder</div>
+  <div class="cards" id="cards"></div>
+  <div class="section">Drift</div>
+  <div class="cards" id="drift"></div>
+</div>
+
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<div class="mock">Mock-up · eksempeldata · intet er koblet på</div>
+
+<script>
+const AREAS = {
+  und:{n:'Undervisning',c:'#3E8E7E'}, laer:{n:'Læring og pædagogik',c:'#6B8F3A'}, tlf:{n:'Tekniklærerforeningen',c:'#1F5FA8'},
+  udv:{n:'Udvikling',c:'#2F3E66'}, mus:{n:'Musik',c:'#C2577F'}, fam:{n:'Familie',c:'#D9822B'}, anna:{n:'Anna',c:'#B5523B'},
+  have:{n:'Haven',c:'#5FA35A'}, hjem:{n:'Hjemmet',c:'#B08968'}, syn:{n:'Synlighed og netværk',c:'#6264A7'}, oko:{n:'Økonomi og papirer',c:'#7A8590'}
+};
+const LEVELS=['time','dag','uge','måned','år'];
+let level=1;
+
+// ---------- example data ----------
+const DAY = [ // hours as decimals
+  {a:'und', s:8.25, e:9.75, t:'Informatik C', sub:'2.g · lokale 3.14', lane:0},
+  {a:'und', s:10.25, e:11.75, t:'Teknikfag A – DDU', sub:'3.g · værkstedet', lane:0},
+  {a:'laer', s:12.25, e:13.0, t:'Møde: AI i undervisningen', sub:'lærerværelset', lane:0},
+  {a:'udv', s:12.5, e:13.5, t:'Samtale med Claude', sub:'brainstorm: hjulet', lane:1, tent:false},
+  {a:'tlf', s:14.0, e:15.0, t:'Bestyrelsesmøde (Teams)', sub:'foreløbig · venter på dit ja', lane:0, tent:true},
+  {a:'fam', s:16.5, e:17.5, t:'Hent Emmy', sub:'', lane:0},
+  {a:'mus', s:19.0, e:21.5, t:'Øv med Fællesbandet', sub:'Baboska', lane:0},
+  {a:'hjem', s:23, e:24, t:'Nat', sub:'', lane:0, night:true},{a:'hjem', s:0, e:6.25, t:'Nat', sub:'', lane:0, night:true},
+];
+const JOBS = [ // [hour, state] state: 0 quiet, 1 found, 2 failed, 3 needs you
+  [6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
+  [8,0,'Teams','#6264A7'],[8,0,'SMS','#5FA35A'],[9,0,'Teams','#6264A7'],[9,0,'SMS','#5FA35A'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],
+  [10,0,'Teams','#6264A7'],[11,3,'Teams: forslag til møde 14.00','#6264A7'],[11,0,'SMS','#5FA35A'],[12,0,'Skolekalender','#3E8E7E'],
+  [13,1,'Messenger: 1 opgave','#C2577F'],[13,0,'Teams','#6264A7'],[14,0,'Gmail','#D0563F'],[14,0,'Loginkontrol','#7A8590'],[15,0,'Teams','#6264A7'],
+  [16,0,'Skolekalender','#3E8E7E'],[18,0,'Teams','#6264A7'],[19,0,'Messenger','#C2577F'],[21,0,'Teams','#6264A7'],[21.75,1,'Aftenopsamling','#8A5A83']
+];
+const NOW = 11.1;
+
+const WEEK = [ // day 0=man; [day, start, end, area, title]
+  [0,8.25,9.75,'und','Informatik C'],[0,10.25,13,'und','Teknikfag A'],[0,16.5,17,'fam','Emmy til svømning'],
+  [1,8.25,11.75,'und','Teknikfag A'],[1,13,14,'laer','Pædagogisk udvalg'],[1,19,21,'udv','Fokus-forsøget'],
+  [2,8.25,9.75,'und','Informatik C'],[2,10.25,11.75,'und','Teknikfag A'],[2,12.25,13,'laer','AI i undervisningen'],[2,14,15,'tlf','Bestyrelsesmøde',1],[2,19,21.5,'mus','Fællesbandet'],
+  [3,8.25,12,'und','Programmering B'],[3,15,16,'oko','Skat: årsopgørelse'],[3,17,22,'anna','Middag med Anna'],
+  [4,8.25,9.75,'und','Informatik C'],[4,10,11,'syn','LinkedIn-opslag om laseren'],[4,20,23,'mus','Koncert på Baboska'],
+  [5,10,15,'have','Haven: nyt bed'],[5,18,22,'anna','Anna'],
+  [6,13,15,'mus','Mors kys øver'],[6,11,11.5,'udv','Ugens planlægning']
+];
+const KIDS = [1,1,1,0,0,0,0]; // børneuge man–ons, skifte torsdag
+
+// ---------- helpers ----------
+const svgNS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(svgNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const pol=(r,deg)=>[r*Math.cos((deg-90)*Math.PI/180), r*Math.sin((deg-90)*Math.PI/180)];
+function arcPath(r1,r2,a1,a2){ // annular sector, degrees clockwise from top
+  const big=(a2-a1)>180?1:0; const [x1,y1]=pol(r2,a1),[x2,y2]=pol(r2,a2),[x3,y3]=pol(r1,a2),[x4,y4]=pol(r1,a1);
+  return `M${x1},${y1}A${r2},${r2} 0 ${big} 1 ${x2},${y2}L${x3},${y3}A${r1},${r1} 0 ${big} 0 ${x4},${y4}Z`;
+}
+function sheet(html){document.getElementById('box').innerHTML=html;document.getElementById('sheet').classList.add('on')}
+document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet'||e.target.dataset.close!==undefined)e.currentTarget.classList.remove('on')};
+const close='<div class="btns"><button data-close>Luk</button></div>';
+
+// ---------- wheel renderers ----------
+const R=250; // main radius
+function base(svg){
+  // click outside = zoom out
+  el('rect',{x:-330,y:-330,width:660,height:660,fill:'transparent'},svg).onclick=()=>setLevel(level+1);
+  const disc=el('circle',{r:R+8,fill:'#fffdf9',stroke:'#e2ddd4','stroke-width':1,class:'disc'},svg);
+  disc.onclick=()=>setLevel(level-1);
+}
+function hit(node,fn){node.classList.add('hit');node.addEventListener('click',e=>{e.stopPropagation();fn()});return node}
+
+function drawDay(svg){
+  base(svg);
+  const deg=h=>h/24*360;
+  // state ring (børneuge)
+  el('path',{d:arcPath(R+12,R+17,0,359.9),fill:AREAS.fam.c,opacity:.55},svg);
+  // past dimming
+  el('path',{d:arcPath(52,R,0,deg(NOW)),fill:'#2e2c27',opacity:.035},svg);
+  // hour ticks
+  for(let h=0;h<24;h++){const [x1,y1]=pol(R,deg(h)),[x2,y2]=pol(R-(h%6?6:12),deg(h));el('line',{x1,y1,x2,y2,stroke:'#bdb7ab','stroke-width':h%6?1:1.6},svg);
+    if(h%6===0){const [tx,ty]=pol(R+30,deg(h));const t=el('text',{x:tx,y:ty+4,'text-anchor':'middle',class:'center2'},svg);t.textContent=h}}
+  // life arcs
+  DAY.forEach(ev=>{
+    const r2=R-16-ev.lane*26, r1=r2-20;
+    const p=el('path',{d:arcPath(r1,r2,deg(ev.s),deg(ev.e)),fill:ev.night?'#ece7df':AREAS[ev.a].c,opacity:ev.night?1:(ev.tent?.25:.9)},svg);
+    if(ev.tent){el('path',{d:arcPath(r1,r2,deg(ev.s),deg(ev.e)),fill:'none',stroke:AREAS[ev.a].c,'stroke-width':1.6,'stroke-dasharray':'4 3'},svg)}
+    if(!ev.night) hit(p,()=>sheet(`<span class="tag" style="background:${AREAS[ev.a].c}22">${AREAS[ev.a].n}</span><h3>${ev.t}</h3><div class="meta">${fmt(ev.s)}–${fmt(ev.e)}${ev.sub?' · '+ev.sub:''}</div>${ev.tent?'<p>Foreslået i Teams af Lars kl. 11.02. Ligger kun foreløbigt, indtil du siger ja.</p><div class="btns"><button class="pri" data-close>Ja, læg den fast</button><button data-close>Nej</button><button data-close>Luk</button></div>':(ev.a==='udv'?'<p><b>Note</b> (kan rettes): Vi besluttede dagscirklen, ringene og tre kaldesedler. Åbent: A/B-test af landskabet.</p>'+close:'<p>Kilde: '+(ev.a==='und'?'Studica Kerne':'Google Kalender')+'</p>'+close)}`));
+  });
+  // conversations ring marker label
+  // assistant ring
+  const rj=118;
+  el('circle',{r:rj,fill:'none',stroke:'#ece7df','stroke-width':1},svg);
+  JOBS.forEach(([h,st,name,c],i)=>{
+    const off=(i%2)*7; const [x,y]=pol(rj+off-3,deg(h));
+    let n;
+    if(st===0){const [x2,y2]=pol(rj+off+3,deg(h));n=el('line',{x1:x,y1:y,x2,y2,stroke:'#c9c3b8','stroke-width':2,'stroke-linecap':'round'},svg)}
+    else if(st===1){n=el('circle',{cx:x,cy:y,r:4.5,fill:c},svg)}
+    else if(st===2){n=el('circle',{cx:x,cy:y,r:5,fill:'#fff',stroke:'#b3261e','stroke-width':2},svg)}
+    else {n=el('circle',{cx:x,cy:y,r:6,fill:'var(--accent)',stroke:'#fff','stroke-width':2},svg)}
+    hit(n,()=>sheet(`<span class="tag">Assistent</span><h3>${name}</h3><div class="meta">kl. ${fmt(h)}</div><p>${['Kørte og fandt intet nyt.','Fandt noget: se kortet under Kræver dig.','Fejlede: kunne ikke komme ind. Linket til skærmen på ny-mac er sendt i Telegram.','Kræver dig: et forslag til et møde ligger foreløbigt i kalenderen.'][st]}</p>${close}`));
+  });
+  // now hand
+  const [hx,hy]=pol(R+6,deg(NOW));
+  el('line',{x1:0,y1:0,x2:hx,y2:hy,stroke:'var(--accent)','stroke-width':2,'stroke-linecap':'round'},svg);
+  el('circle',{r:4,fill:'var(--accent)'},svg);
+  // center text
+  el('circle',{r:78,fill:'#fffdf9'},svg);
+  t(svg,0,-14,'11.06','center1',30); t(svg,0,8,'Næste: Møde om AI kl. 12.15','center2');
+  hit(t(svg,0,30,'3 kræver dig','center3'),()=>openNeeds());
+  // callouts (max 3)
+  callout(svg,deg(NOW),R-26,'Nu: Teknikfag A – DDU','10.15–11.45 · værkstedet',1);
+  callout(svg,deg(12.6),R-26,'Næste: AI i undervisningen','12.15 · lærerværelset',1);
+  callout(svg,deg(14.5),R-30,'Kræver dig: bestyrelsesmøde?','14.00 · foreløbig fra Teams',1,true);
+}
+function fmt(h){const H=Math.floor(h),M=Math.round((h-H)*60);return H+'.'+String(M).padStart(2,'0')}
+function t(svg,x,y,txt,cls,size){const n=el('text',{x,y,'text-anchor':'middle',class:cls},svg);if(size)n.setAttribute('font-size',size);n.textContent=txt;return n}
+function callout(svg,a,r,l1,l2,side,acc){
+  const [x1,y1]=pol(r,a); const right=Math.sin(a*Math.PI/180)>=0; const [x2,y2]=pol(R+44,a);
+  const x3=right?Math.max(x2,R+20):Math.min(x2,-R-20);
+  el('polyline',{points:`${x1},${y1} ${x2},${y2} ${x3},${y2}`,fill:'none',stroke:acc?'var(--accent)':'#9a958b','stroke-width':.9},svg);
+  el('circle',{cx:x1,cy:y1,r:2.2,fill:acc?'var(--accent)':'#2e2c27'},svg);
+  const g=el('text',{x:x3+(right?6:-6),y:y2-2,'text-anchor':right?'start':'end',class:'callout'},svg);
+  const a1=el('tspan',{},g);a1.textContent=l1; const a2=el('tspan',{x:x3+(right?6:-6),dy:14,class:'sub'},g);a2.textContent=l2;
+}
+
+function drawWeek(svg){
+  base(svg);
+  const days=['man','tir','ons','tor','fre','lør','søn'];
+  const r0=60, rr=t=>r0+(t-6)/(23-6)*(R-r0); // radius by time 6–23
+  for(let d=0;d<7;d++){
+    const a1=d*360/7+1.2,a2=(d+1)*360/7-1.2;
+    el('path',{d:arcPath(r0,R,a1,a2),fill:d<2?'#f1ede6':(d===2?'#fff':'#fbf9f5'),stroke:'#e2ddd4','stroke-width':d===2?1.4:0.6},svg);
+    el('path',{d:arcPath(R+12,R+17,a1,a2),fill:KIDS[d]?AREAS.fam.c:'#d9d3c8',opacity:KIDS[d]?.55:.7},svg);
+    const [lx,ly]=pol(R+34,(a1+a2)/2); t(svg,lx,ly+4,days[d]+' '+(7+d),'center2');
+  }
+  // thursday switch marker
+  const [sx,sy]=pol(R+22,3*360/7),[sx2,sy2]=pol(R+6,3*360/7); el('line',{x1:sx,y1:sy,x2:sx2,y2:sy2,stroke:'var(--ink)','stroke-width':1.5},svg);
+  WEEK.forEach(([d,s,e,a,title,tent])=>{
+    const a1=d*360/7+4,a2=(d+1)*360/7-4;
+    const p=el('path',{d:arcPath(rr(s),rr(Math.min(e,23)),a1,a2),fill:AREAS[a].c,opacity:tent?.3:.88,rx:3},svg);
+    hit(p,()=>sheet(`<span class="tag" style="background:${AREAS[a].c}22">${AREAS[a].n}</span><h3>${title}</h3><div class="meta">${days[d]}dag ${fmt(s)}–${fmt(e)}</div>${close}`));
+  });
+  // time guides
+  [8,12,16,20].forEach(h=>{el('circle',{r:rr(h),fill:'none',stroke:'#e9e4db','stroke-dasharray':'2 4'},svg)});
+  el('circle',{r:r0-4,fill:'#fffdf9'},svg);
+  t(svg,0,-6,'Uge 50','center1',22); t(svg,0,14,'skifte torsdag','center2');
+  callout(svg,2.5*360/7,rr(14.5),'Kræver dig: bestyrelsesmøde?','ons 14.00 · foreløbig',1,true);
+  callout(svg,4.5*360/7,rr(21),'Koncert på Baboska','fre 20.00',1);
+  callout(svg,3.5*360/7,rr(15.5),'Frist: årsopgørelse','tor',1);
+}
+
+function drawMonth(svg){
+  base(svg);
+  const n=31; const r0=70;
+  for(let d=0;d<n;d++){
+    const a1=d*360/n+.6,a2=(d+1)*360/n-.6; const wk=(d+1)%7; const kids=Math.floor((d+4)/7)%2===0;
+    el('path',{d:arcPath(r0,R,a1,a2),fill:d+1===9?'#fff':(d+1<9?'#f1ede6':'#fbf9f5'),stroke:d+1===9?'#c6613f':'none','stroke-width':1.2},svg);
+    el('path',{d:arcPath(R+12,R+17,a1,a2),fill:kids?AREAS.fam.c:'#d9d3c8',opacity:kids?.55:.7},svg);
+    if((d+1)%5===0||d===0){const [lx,ly]=pol(R+32,(a1+a2)/2);t(svg,lx,ly+4,String(d+1),'center2')}
+    // density bars by area
+    const load=[[ 'und',[1,2,3,4,7,8,9,10,11,14,15,16,17,18]],['mus',[3,9,11,17,23]],['anna',[5,12,19,26,31]],['have',[6,13]],['tlf',[9]],['udv',[2,9,16,20,27]],['syn',[11]],['fam',[1,2,3,15,16,17,18,29,30,31]]];
+    let r=r0+6;
+    load.forEach(([a,days])=>{ if(days.includes(d+1)){ const h=a==='und'?44:22; el('path',{d:arcPath(r,r+h,a1+1,a2-1),fill:AREAS[a].c,opacity:.85},svg); r+=h+3; }});
+  }
+  // christmas break band
+  el('path',{d:arcPath(R-14,R-4,19*360/n,31*360/n),fill:'#ece7df'},svg);
+  el('circle',{r:r0-4,fill:'#fffdf9'},svg);
+  t(svg,0,-6,'December','center1',22); t(svg,0,14,'juleferie fra 19.','center2');
+  callout(svg,8.5*360/n,R-30,'I dag','onsdag 9. december',1,true);
+  callout(svg,11.5*360/n,R-60,'Koncert på Baboska','fredag 11.',1);
+  callout(svg,22*360/n,R-10,'Juleferie','19.–3. januar',1);
+}
+
+function drawYear(svg){
+  base(svg);
+  const m=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  const r0=70;
+  for(let i=0;i<12;i++){
+    const a1=i*30+.8,a2=(i+1)*30-.8;
+    el('path',{d:arcPath(r0,R,a1,a2),fill:i===11?'#fff':(i<11?'#f1ede6':'#fbf9f5'),stroke:i===11?'#c6613f':'none'},svg);
+    const [lx,ly]=pol(R+30,(a1+a2)/2); t(svg,lx,ly+4,m[i],'center2');
+  }
+  // school year background (aug–jun)
+  el('path',{d:arcPath(R+12,R+17,0,180),fill:AREAS.und.c,opacity:.35},svg);
+  el('path',{d:arcPath(R+12,R+17,210,360),fill:AREAS.und.c,opacity:.35},svg);
+  // projects as long arcs
+  const proj=[['udv','Personal Assistant',330,375,R-24],['have','Haven: drivhus',90,150,R-50],['udv','Fokus-forsøget',335,400,R-76],['tlf','Bestyrelsen',0,360,R-102],['mus','Koncerter',40,345,R-128],['laer','Laseren: godkendelse',150,345,R-154]];
+  proj.forEach(([a,n,s,e,r])=>{const p=el('path',{d:arcPath(r-14,r,s%360,Math.min(e,359.9)),fill:AREAS[a].c,opacity:.85},svg); if(e>360)el('path',{d:arcPath(r-14,r,0,e-360),fill:AREAS[a].c,opacity:.85},svg);
+    hit(p,()=>sheet(`<span class="tag" style="background:${AREAS[a].c}22">${AREAS[a].n} · projekt</span><h3>${n}</h3><div class="meta">Projekt med slutdato</div><p>Status, næste skridt og noter fra samtalerne ville stå her.</p>${close}`))});
+  // exams
+  el('path',{d:arcPath(R-6,R,150,180),fill:'#2e2c27',opacity:.5},svg);
+  el('circle',{r:r0-4,fill:'#fffdf9'},svg);
+  t(svg,0,-6,'2026','center1',24); t(svg,0,14,'skoleåret 26/27','center2');
+  callout(svg,335,R-24,'Personal Assistant','nyt projekt, startet december',1,true);
+  callout(svg,165,R-3,'Eksamen','maj–juni',1);
+  callout(svg,120,R-50,'Haven: drivhus','april–maj',1);
+}
+
+function drawHour(svg){
+  base(svg);
+  const deg=m=>m/60*360;
+  for(let m=0;m<60;m+=5){const [x1,y1]=pol(R,deg(m)),[x2,y2]=pol(R-(m%15?6:12),deg(m));el('line',{x1,y1,x2,y2,stroke:'#bdb7ab'},svg);
+    if(m%15===0){const [tx,ty]=pol(R+28,deg(m));t(svg,tx,ty+4,'11.'+String(m).padStart(2,'0'),'center2')}}
+  el('path',{d:arcPath(R-60,R-16,0,deg(45)),fill:AREAS.und.c,opacity:.9},svg);
+  el('path',{d:arcPath(R-60,R-16,0,deg(6)),fill:'#2e2c27',opacity:.06},svg);
+  const items=[[2,1,'Teams: Sofie spørger om afleveringen','#6264A7'],[11,3,'Teams: forslag til bestyrelsesmøde 14.00','#6264A7'],[30,0,'SMS','#5FA35A'],[45,0,'Pause','#bbb']];
+  items.forEach(([m,st,n,c])=>{const [x,y]=pol(120,deg(m)); const k=el('circle',{cx:x,cy:y,r:st?7:4,fill:st===3?'var(--accent)':c},svg); hit(k,()=>sheet(`<h3>${n}</h3><div class="meta">11.${String(m).padStart(2,'0')}</div>${close}`))});
+  const [hx,hy]=pol(R+6,deg(6)); el('line',{x1:0,y1:0,x2:hx,y2:hy,stroke:'var(--accent)','stroke-width':2},svg);
+  el('circle',{r:70,fill:'#fffdf9'},svg);
+  t(svg,0,-8,'11.06','center1',28); t(svg,0,14,'Teknikfag A – DDU','center2');
+  callout(svg,deg(22),R-38,'Nu: Teknikfag A – DDU','3.g · værkstedet · til 11.45',1);
+  callout(svg,deg(11),120,'Kræver dig: mødeforslag','fra Teams 11.02',1,true);
+  callout(svg,deg(52),R-10,'Næste: frokost','11.45',1);
+}
+
+// ---------- texts per level ----------
+const TXT = {
+  time:{title:'Kl. 11–12',sub:'onsdag 9. december',brief:['Du er midt i Teknikfag A.','Et forslag fra Teams venter på dit ja.']},
+  dag:{title:'Onsdag 9. december',sub:'kl. 11.06 · børneuge · uge 50',brief:['Dagen er tæt mellem 12 og 15.','Bestyrelsesmødet kl. 14 er kun foreløbigt og venter på dig.','Outlook var logget ud i morges; linket ligger i Telegram.','I aften øver Fællesbandet på Baboska.']},
+  uge:{title:'Uge 50',sub:'7.–13. december · skifte torsdag',brief:['Tre ting denne uge: laseren hos rektor, bestyrelsesmødet og koncerten fredag.','Torsdag skifter børnene til Åsa.','Weekenden er fri til haven og Anna.']},
+  'måned':{title:'December',sub:'2026 · juleferie fra 19.',brief:['To uger med undervisning tilbage.','Koncert den 11. og julefrokost den 18.','Juleferien er næsten tom – godt tidspunkt til Personal Assistant.']},
+  'år':{title:'2026',sub:'skoleåret 26/27',brief:['Året har været domineret af undervisning og laseren.','Personal Assistant og Fokus er nye projekter i december.','Haven fik mindst tid i efteråret.']}
+};
+const CARDS = { // per level: [area, line]
+  time:[['und','Teknikfag A til 11.45 · lektionssiden'],['tlf','Mødeforslag kl. 14 venter'],['udv','Samtale kl. 12.30'],['fam','Hent Emmy 16.30']],
+  dag:[['und','Informatik C · Teknikfag A · 2 lektioner'],['laer','Møde om AI kl. 12.15'],['tlf','Bestyrelsesmøde 14.00 – foreløbigt'],['udv','Brainstorm om hjulet'],['fam','Hent Emmy 16.30 · børneuge'],['mus','Fællesbandet 19.00 · Baboska'],['syn','2 nye kommentarer på LinkedIn'],['have','Intet i dag']],
+  uge:[['und','12 lektioner · 2 mangler forberedelse'],['laer','Laseren hos rektor'],['tlf','Bestyrelsesmøde onsdag'],['mus','Koncert fredag 20.00'],['fam','Skifte torsdag'],['anna','Torsdag og lørdag'],['have','Lørdag: nyt bed'],['oko','Årsopgørelse torsdag']],
+  'måned':[['und','Juleafslutning den 18.'],['mus','Koncert den 11.'],['fam','Jul hos Åsa den 24.'],['anna','Nytår i Søborg'],['udv','Personal Assistant: plan klar'],['oko','Restskat? Tjek før 31.']],
+  'år':[['und','Skoleåret 26/27 · 4 hold'],['laer','Laseren: godkendelse i gang'],['tlf','Bestyrelsen · 6 møder'],['udv','4 projekter'],['mus','9 koncerter'],['have','Drivhuset i foråret'],['syn','LinkedIn: 14 opslag'],['hjem','Udlejning: 6 ophold']]
+};
+const DRIFT = {
+  time:[['Kræver dig','1 · mødeforslag'],['Assistenter','Alle kører']],
+  dag:[['Kræver dig','3 · ældst: Rasmus, 1 dag'],['Beskeder','Teams 3 · Outlook 1 · Messenger 2'],['Assistenter','1 fejl: Outlook logget ud 7.30'],['Websites','Alle 9 oppe']],
+  uge:[['Kræver dig','4 · ældst: Rasmus, 3 dage'],['Frister','Næste: 3.g-karakterer fredag'],['Assistenter','Alle kører'],['Websites','Alle 9 oppe']],
+  'måned':[['Frister','5 karakterfrister i december'],['Assistenter','2 fejl i måneden'],['Websites','99,8 % oppe']],
+  'år':[['Assistenter','12 job · 3.400 kørsler'],['Websites','9 sites']]
+};
+
+function render(){
+  const L=LEVELS[level];
+  document.querySelectorAll('#zoom button').forEach((b,i)=>b.classList.toggle('on',i===level));
+  document.getElementById('title').textContent=TXT[L].title;
+  document.getElementById('subtitle').textContent=TXT[L].sub;
+  const svg=document.getElementById('wheel'); svg.innerHTML='';
+  ({time:drawHour,dag:drawDay,uge:drawWeek,'måned':drawMonth,'år':drawYear})[L](svg);
+  document.getElementById('brief').innerHTML=TXT[L].brief.map(s=>`<span>${s}</span>`).join(' ');
+  document.querySelectorAll('#brief span').forEach(s=>s.onclick=()=>sheet(`<span class="tag">Brief</span><h3>${s.textContent}</h3><p>Her ville den bue eller det kort, sætningen handler om, lyse op.</p>${close}`));
+  document.getElementById('cards').innerHTML=CARDS[L].map(([a,l])=>`<div class="card" data-a="${a}"><div class="h"><span class="sw" style="background:${AREAS[a].c}"></span>${AREAS[a].n}</div><div class="l">${l}</div></div>`).join('');
+  document.querySelectorAll('#cards .card').forEach(c=>c.onclick=()=>{const a=AREAS[c.dataset.a];sheet(`<span class="tag" style="background:${a.c}22">${L}</span><h3>${a.n}</h3><div class="meta">${c.querySelector('.l').textContent}</div><p>Kortet åbnet: alt i livsområdet på dette zoomniveau – aftaler, opgaver, projekter, mennesker og noter. Eksempel:</p><ul><li>Næste: ${c.querySelector('.l').textContent}</li><li>Opgave nr. 14 · uden dato</li><li>Projekt: et projekt i området · næste skridt</li></ul>${close}`)});
+  document.getElementById('drift').innerHTML=DRIFT[L].map(([h,l])=>`<div class="card drift"><div class="h">${h}</div><div class="l">${l}</div></div>`).join('');
+  document.querySelectorAll('#drift .card').forEach(c=>c.onclick=()=>c.querySelector('.h').textContent==='Kræver dig'?openNeeds():sheet(`<h3>${c.querySelector('.h').textContent}</h3><div class="meta">${c.querySelector('.l').textContent}</div><p>Detaljer om driften.</p>${close}`));
+  drawLand(L);
+}
+function openNeeds(){sheet(`<span class="tag">Kræver dig</span><h3>3 ting</h3><ul>
+<li><b>Nr. 21</b> Bestyrelsesmøde 14.00 (Teams, foreløbigt) <div class="btns"><button class="pri">Ja</button><button>Nej</button></div></li>
+<li><b>Nr. 19</b> Svarudkast til Sofie om afleveringen <div class="btns"><button class="pri">Send</button><button>Ret</button></div></li>
+<li><b>Nr. 14</b> Rasmus har ikke svaret om laseren (1 dag)</li></ul>${close}`)}
+function drawLand(L){
+  const pts={time:[0,0,1,0],dag:[0,1,2,3,1,0,2,0],uge:[2,1,3,2,3,1,1],'måned':[2,3,2,3,2,1,0,0],'år':[2,2,3,2,2,1,0,1,3,3,3,2]}[L];
+  const w=840,h=110,step=w/(pts.length-1); let d=`M0 ${90-pts[0]*18}`;
+  pts.forEach((p,i)=>{if(!i)return;const x=i*step,px=(i-1)*step;d+=` C${px+step/2} ${90-pts[i-1]*18} ${x-step/2} ${90-p*18} ${x} ${90-p*18}`});
+  document.getElementById('land').innerHTML=`<svg viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#2E2C27" stroke-width="2" stroke-linecap="round"/>${pts.map((p,i)=>p>=2?`<circle cx="${i*step}" cy="${90-p*18}" r="5" fill="#2E2C27"/>`:'').join('')}</svg>`;
+}
+function setLevel(l){level=Math.max(0,Math.min(4,l));render()}
+document.getElementById('zoom').innerHTML=LEVELS.map((l,i)=>`<button>${l[0].toUpperCase()+l.slice(1)}</button>`).join('');
+document.querySelectorAll('#zoom button').forEach((b,i)=>b.onclick=()=>setLevel(i));
+document.getElementById('prev').onclick=document.getElementById('next').onclick=()=>sheet(`<h3>Bladr</h3><p>Pilene bladrer en ${LEVELS[level]} tilbage eller frem. I mock-uppen viser de det samme.</p>${close}`);
+let wheelLock=0;
+document.querySelector('.wheelwrap').addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-wheelLock<450)return;wheelLock=n;setLevel(level+(e.deltaY>0?1:-1))},{passive:false});
+render();
+</script>
+</body>
+</html>
