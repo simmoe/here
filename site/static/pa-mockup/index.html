@@ -171,6 +171,26 @@ function callouts(svg,list,c0={}){
       ml.insertAdjacentHTML('beforeend',`<li><span class="n${c.need?' need':''}">${i+1}</span><div><b>${c.l1}</b><br><span class="s">${c.l2}</span></div></li>`)});
     return;
   }
+  if(c0.list){ // one column to the left, in time order; lines from right-half arcs run around the rim
+    const items=[...list].sort((p,q)=>p.t-q.t), G=c0.gap||36, n=items.length, colx=-(R+78);
+    let kb=0,kt=0;
+    items.forEach((c,i)=>{
+      const y=(i-(n-1)/2)*G, stroke=c.need?'var(--need)':'var(--ink)';
+      const [ax,ay]=pol(c.r,c.a); let d=`M${ax},${ay}`;
+      if(c.a>0.5&&c.a<179.5){
+        const bottom=c.a>=90, rr=R+22+(bottom?kb++:kt++)*5, b=bottom?215:325;
+        const [p1x,p1y]=pol(rr,c.a),[p2x,p2y]=pol(rr,b);
+        const span=bottom?b-c.a:c.a+(360-b);
+        d+=` L${p1x},${p1y} A${rr},${rr} 0 ${span>180?1:0} ${bottom?1:0} ${p2x},${p2y}`;
+      } else { const [p1x,p1y]=pol(R+22,c.a); d+=` L${p1x},${p1y}`; }
+      d+=` L${colx+8},${y} L${colx},${y}`;
+      el('path',{d,fill:'none',stroke,'stroke-width':1,'stroke-linejoin':'round',opacity:.55},svg);
+      el('circle',{cx:ax,cy:ay,r:3,fill:stroke,stroke:'#fff','stroke-width':1.5},svg);
+      txt(svg,colx-6,y-2,c.l1,'co1',null,'end');
+      txt(svg,colx-6,y+13,c.l2,'co2',null,'end');
+    });
+    return;
+  }
   const col=R+70;
   for(const side of [1,-1]){
     const items=list.filter(c=>(Math.sin(c.a*Math.PI/180)>=-0.01?1:-1)===side).map(c=>({...c,y:pol(R+34,c.a)[1]})).sort((p,q)=>p.y-q.y);
@@ -245,10 +265,10 @@ function drawDay(svg){
   el('circle',{r:rc,fill:'#fff',stroke:'var(--line)'},svg);
   txt(svg,0,-14,'11.06','c1',34); txt(svg,0,10,'Næste om 1 t 9 min','c2');
   hit(txt(svg,0,32,'3 kræver dig','c3'),openNeeds);
-  callouts(svg,[...DAY.map(ev=>({a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
+  callouts(svg,[...DAY.map(ev=>({t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
-    ...CONVS.slice(1).map(([s0,e0,t])=>({a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{gap:34});
+    ...CONVS.slice(1).map(([s0,e0,t])=>({t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
 }
 
 // ---------- WEEK ----------
