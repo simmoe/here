@@ -21,7 +21,9 @@ button{font:inherit;color:inherit}
 .page{max-width:1440px;margin:0 auto;padding:18px 56px 24px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:4px}
 .side{padding-top:8px}
-svg.wheel{max-height:calc(100vh - 270px);min-height:380px}
+svg.wheel{max-height:calc(100vh - 340px);min-height:360px}
+.convlink text{text-decoration:none}
+.convlink:hover text{text-decoration:underline}
 .bottom{max-width:760px;margin:4px auto 0}
 .landscape{position:relative}
 .landscape svg{width:100%;height:auto;display:block}
@@ -280,7 +282,7 @@ const DAY=[
   {a:'mus',s:19,e:21.5,t:'Fællesbandet øver',m:'Baboska'},
   {a:'oko',s:13.5,e:14,t:'Frist: indberet kørsel',m:'Økonomi',lane:1,dead:1},
 ];
-const CONV_EV={a:'udv',s:12.5,e:13.3,t:'Samtale med Claude',m:'brainstorm: hjulet',conv:1};
+const CONV_EV={a:'udv',s:10.6,e:11.1,t:'Samtale med Claude',m:'brainstorm: hjulet',conv:1};
 const DET={
  'Informatik C':{src:'Studica',where:'Lokale 3.14',st:'Afsluttet',rel:[['Lektionsside','Lektion 14: Databaser og ER-diagrammer'],['Aflevering','ER-diagram, frist fredag 23.59']],note:'Gennemgå normalisering igen; halvdelen var i tvivl.',act:[['Åbn lektionssiden',1],['Åbn i Studica']]},
  'Teknikfag A – DDU':{src:'Studica',where:'Værkstedet',st:'I gang, 39 min tilbage',rel:[['Lektionsside','Uge 50: Prototype på laserskæreren'],['Teams','1 spørgsmål om afleveringen i Generel']],note:'',act:[['Åbn lektionssiden',1],['Åbn Teams-tråden']]},
@@ -325,7 +327,7 @@ function renderBrief(det,ev,hint){
     <div class="prose"><p>${ev.B.txt.slice(0,4).join(' ')}</p>${ev.B.txt.length>4?`<p>${ev.B.txt.slice(4).join(' ')}</p>`:''}</div>
     ${hint?'<div class="esc">Klik hvor som helst for at vende tilbage.</div>':''}`;
 }
-const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
+const CONVS=[[6.9,7.05,'Spørgsmål til ugen','uge'],[7.65,7.8,'Teams-udkast gennemgået','teams'],[8.55,8.9,'Typeskilt til laserskæreren','typeskilt'],[9.8,10.0,'Svar om laseren','laser'],[10.6,11.1,'Brainstorm: hjulet','hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
  [12,0,'Teams','#6264A7'],[13,0,'Teams','#6264A7'],[14,0,'Teams','#6264A7'],[15,0,'Teams','#6264A7'],[16,0,'Teams','#6264A7'],[18,0,'Teams','#6264A7'],[21,0,'Teams','#6264A7'],[21.75,0,'Aftenopsamling','#8A5A83'],
@@ -354,7 +356,7 @@ function drawDay(svg){
   });
   // conversations with Claude
   el('circle',{r:168,fill:'none',stroke:'var(--line)'},svg);
-  CONVS.forEach(([s,e,t],i)=>{const cp=el('path',{d:sector(162,174,d(s),d(e)),fill:CONV},svg);if(i===1){CONV_EV._p=cp;CONV_EV._click=()=>showDetail(CONV_EV);cp.addEventListener('mouseenter',()=>showEv(CONV_EV));cp.addEventListener('mouseleave',()=>showEv(null));hit(cp,()=>showDetail(CONV_EV));return}hit(cp,()=>sheet(`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${t}</h3><div class="meta">${fmt(s)}–${fmt(e)}</div><p><b>Note</b> (kan rettes): Hjulet er motivet, kortene er livsområderne. Åbent: A/B-test af landskabet.</p>${close}`),`<b>Samtale med Claude</b><br><span>${fmt(s)} · ${t}</span>`)});
+  CONVS.forEach(([s,e,t,id])=>{const cp=el('path',{d:sector(162,174,d(s),d(e)),fill:CONV},svg);if(id==='hjulet'){CONV_EV._p=cp;CONV_EV._click=()=>showDetail(CONV_EV);cp.addEventListener('mouseenter',()=>showEv(CONV_EV));cp.addEventListener('mouseleave',()=>showEv(null));hit(cp,()=>showDetail(CONV_EV));return}hit(cp,()=>sheet(`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${t}</h3><div class="meta">${fmt(s)}–${fmt(e)}</div><p><b>Note</b> (kan rettes): Hjulet er motivet, kortene er livsområderne. Åbent: A/B-test af landskabet.</p>${close}`),`<b>Samtale med Claude</b><br><span>${fmt(s)} · ${t}</span>`)});
   // assistants
   el('circle',{r:134,fill:'none',stroke:'var(--line)'},svg);
   JOBS.forEach(([h,st,n,c])=>{
@@ -375,7 +377,7 @@ function drawDay(svg){
   callouts(svg,[...DAY.map(ev=>({ev,t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
-    ...CONVS.slice(1).map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
+    ...CONVS.filter(c=>c[3]==='hjulet').map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
 }
 
 // ---------- WEEK ----------
@@ -598,7 +600,7 @@ function drawLand(L){
   document.getElementById('land').innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="#1E2430" stroke-width="1.8" stroke-linecap="round"/>${peaks}</svg>`;
 }
 function drawDayLand(){
-  const w=760,h=92,pad=14,X=t=>pad+t/24*(w-2*pad),base=66;
+  const rowH=15, convTop=96, w=760,h=convTop+CONVS.length*rowH+6,pad=14,X=t=>pad+t/24*(w-2*pad),base=66;
   const load=t=>DAY.reduce((s,e)=>s+(e.s<=t&&t<e.e?(e.lane?.6:1):0),0)+(t>=7&&t<22?.25:0);
   const pts=[];for(let t=0;t<=24;t+=.5)pts.push([t,load(t)]);
   // smooth
@@ -607,12 +609,14 @@ function drawDayLand(){
   let d=`M${X(0)} ${Y(sm[0][1])}`; for(let i=1;i<sm.length;i++){const [t0,v0]=sm[i-1],[t,v]=sm[i];const mx=(X(t0)+X(t))/2;d+=` C${mx} ${Y(v0)} ${mx} ${Y(v)} ${X(t)} ${Y(v)}`}
   const nowX=X(NOW);
   const dots=DAY.filter(e=>!e.night).map(e=>{const v=sm[Math.round(e.s*2)][1];return `<circle cx="${X(e.s)}" cy="${Y(v)}" r="3.5" fill="${AREAS[e.a].c}"/>`}).join('');
-  const ticks=[0,6,12,18,24].map(t=>`<text x="${X(t)}" y="${h-4}" text-anchor="middle" class="lbl small" style="font:500 10.5px Inter;fill:#9AA1AC">${String(t%24).padStart(2,'0')}</text>`).join('');
+  const conv=CONVS.map(([s0,e0,t,id],i)=>{const y=convTop+i*rowH;return `<a href="samtale.html#${id}" class="convlink"><line x1="${X(s0)}" x2="${X(s0)}" y1="${base+4}" y2="${y-4}" stroke="${CONV}" stroke-width=".6" opacity=".7"/><rect x="${X(s0)}" y="${base+2}" width="${Math.max(3,X(e0)-X(s0))}" height="4" rx="1" fill="${CONV}"/><circle cx="${X(s0)}" cy="${y-4}" r="2" fill="${CONV}"/><text x="${X(s0)+6}" y="${y}" style="font:500 11.5px Inter;fill:#1E2430"><tspan style="fill:#9AA1AC">${fmt(s0)}</tspan>  ${t}</text><rect x="${X(s0)-4}" y="${y-12}" width="200" height="${rowH}" fill="transparent"/></a>`}).join('');
+  const ticks=[0,6,12,18,24].map(t=>`<text x="${X(t)}" y="${base+20}" text-anchor="middle" class="lbl small" style="font:500 10.5px Inter;fill:#9AA1AC">${String(t%24).padStart(2,'0')}</text>`).join('');
   const land=document.getElementById('land'); land.classList.add('scrub');
   land.innerHTML=`<svg viewBox="0 0 ${w} ${h}"><rect x="${pad}" y="0" width="${nowX-pad}" height="${base+4}" fill="#1E2430" opacity=".04"/>
   <path d="${d}" fill="none" stroke="#1E2430" stroke-width="1.6" stroke-linecap="round"/>${dots}
   <line x1="${nowX}" x2="${nowX}" y1="6" y2="${base+4}" stroke="#1E2430" stroke-width="1.5"/>
-  <line id="lcur" x1="-10" x2="-10" y1="6" y2="${base+4}" stroke="#9AA1AC" stroke-dasharray="3 3"/>${ticks}</svg>`;
+  <line id="lcur" x1="-10" x2="-10" y1="6" y2="${base+4}" stroke="#9AA1AC" stroke-dasharray="3 3"/>${ticks}${conv}</svg>`;
+  land.querySelectorAll('a.convlink').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
   const sv=land.querySelector('svg');
   const at=e=>{const r=sv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*w;return Math.max(0,Math.min(23.99,(x-pad)/(w-2*pad)*24))};
   sv.onmousemove=e=>{const t=at(e);const c=sv.querySelector('#lcur');c.setAttribute('x1',X(t));c.setAttribute('x2',X(t));scrub(t)};
@@ -633,7 +637,7 @@ let lastMobile=mobile(); addEventListener('resize',()=>{if(mobile()!==lastMobile
 document.addEventListener('click',e=>{
   if(!SEL||sh.classList.contains('on'))return;
   const t=e.target;
-  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem'))return;
+  if(t.closest('#detail')||t.closest('#zoom')||t.closest('.bitem')||t.closest('a.convlink'))return;
   const onEvent=[...DAY,CONV_EV].some(ev=>(ev._p&&(ev._p===t||ev._p.contains(t)))||(ev._g&&ev._g.contains(t)));
   if(onEvent)return;
   e.stopPropagation();e.preventDefault();closeDetail();
