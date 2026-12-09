@@ -18,7 +18,15 @@
 html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
-.page{max-width:1080px;margin:0 auto;padding:22px 20px 40px}
+.page{max-width:1440px;margin:0 auto;padding:18px 24px 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin-top:4px}
+.side{padding-top:8px}
+svg.wheel{max-height:calc(100vh - 110px)}
+svg.wheel.focus [data-a]{opacity:.12;transition:opacity .12s}
+svg.wheel.focus [data-a].on{opacity:1}
+.area.lit .h{text-decoration:underline;text-underline-offset:3px}
+.area.lit{background:#fff}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}svg.wheel{max-height:none}}
 header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .when .d{font-family:Fraunces,serif;font-weight:600;font-size:30px;letter-spacing:-.015em;line-height:1.05}
 .when .t{color:var(--ink2);font-size:14px;margin-top:4px}
@@ -46,25 +54,19 @@ svg.wheel .hit:hover{opacity:.75}
 .mlist .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;margin-top:1px}
 .mlist .n.need{background:var(--need)}
 .mlist span.s{color:var(--ink2)}
-.reading{display:grid;grid-template-columns:minmax(0,1fr);max-width:720px;margin:18px auto 0}
-.landscape svg{width:100%;height:auto;display:block}
-.brief{font-family:Fraunces,serif;font-size:21px;line-height:1.5;margin:8px 0 0;color:var(--ink)}
-.brief span{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px}
-.brief span:hover{text-decoration-color:var(--ink3)}
-.briefmeta{color:var(--ink3);font-size:12.5px;margin-top:8px}
-h2{font-size:14px;font-weight:600;color:var(--ink);margin:40px 0 4px}
-.areas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.area{background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;padding:14px 16px 16px 0;cursor:pointer;position:relative}
-.area::before{content:"";display:block;width:28px;height:4px;border-radius:2px;background:var(--c);margin-bottom:10px}
+h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.areas{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line)}
+.area{background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;padding:9px 10px 9px 22px;cursor:pointer;position:relative;border-radius:0}
+.area::before{content:"";position:absolute;left:4px;top:13px;width:10px;height:10px;border-radius:3px;background:var(--c)}
 .area .h{font-weight:600;font-size:14px}
-.area .l{color:var(--ink2);font-size:13.5px;margin-top:3px;line-height:1.4}
+.area .l{color:var(--ink2);font-size:13px;margin-top:1px;line-height:1.35}
 .area .l.quiet{color:var(--ink3)}
 .area:hover .h{text-decoration:underline;text-underline-offset:3px}
-.ops{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:26px;padding:12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+.ops{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding:0;font-size:13px;color:var(--ink2)}
 .ops button{border:0;background:none;padding:0;cursor:pointer;color:var(--ink2)}
 .ops button b{color:var(--ink);font-weight:600}
 .ops button.need b{color:var(--need)}
-.foot{margin-top:28px;color:var(--ink3);font-size:12px}
+.foot{margin-top:14px;color:var(--ink3);font-size:12px}
 .sheet{position:fixed;inset:0;background:rgba(30,36,48,.32);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .sheet.on{display:flex}
 .sheet .box{background:var(--sheet);width:min(540px,100%);border-radius:16px 16px 0 0;padding:20px 22px 26px;max-height:82vh;overflow:auto}
@@ -80,10 +82,8 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:40px 0 4px}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
-  .areas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stage{grid-template-columns:28px 1fr 28px}
   .mlist{display:block}
-  .brief{font-size:19px}
   .when .d{font-size:26px}
 }
 @media (prefers-reduced-motion:no-preference){svg.wheel{transition:opacity .15s}}
@@ -96,24 +96,22 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:40px 0 4px}
     <div class="zoom" id="zoom" role="tablist" aria-label="Zoom"></div>
   </header>
 
-  <div class="stage">
-    <button class="nav" id="prev" aria-label="Forrige">‹</button>
-    <svg class="wheel" id="wheel"></svg>
-    <button class="nav" id="next" aria-label="Næste">›</button>
+  <div class="layout">
+    <div>
+      <div class="stage">
+        <button class="nav" id="prev" aria-label="Forrige">‹</button>
+        <svg class="wheel" id="wheel"></svg>
+        <button class="nav" id="next" aria-label="Næste">›</button>
+      </div>
+      <ol class="mlist" id="mlist"></ol>
+    </div>
+    <aside class="side">
+      <h2>Livsområder</h2>
+      <div class="areas" id="cards"></div>
+      <div class="ops" id="ops"></div>
+  <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Peg på et livsområde for at se dets buer i hjulet.</div>
+    </aside>
   </div>
-  <ol class="mlist" id="mlist"></ol>
-
-  <div class="reading">
-    <div class="landscape" id="land"></div>
-    <p class="brief" id="brief"></p>
-    <div class="briefmeta" id="briefmeta"></div>
-  </div>
-
-  <h2>Livsområder</h2>
-  <div class="areas" id="cards"></div>
-  <div class="ops" id="ops"></div>
-
-  <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Tryk på buer, prikker, kort og sætninger.</div>
 </div>
 
 <div class="sheet" id="sheet"><div class="box" id="box" role="dialog"></div></div>
@@ -402,15 +400,21 @@ function render(){
   document.getElementById('title').textContent=TXT[L].title;
   document.getElementById('subtitle').textContent=TXT[L].sub;
   ({Time:drawHour,Dag:drawDay,Uge:drawWeek,Måned:drawMonth,År:drawYear})[L](document.getElementById('wheel'));
-  const b=document.getElementById('brief'); b.innerHTML=TXT[L].brief.map(s=>`<span tabindex="0">${s}</span>`).join(' ');
-  b.querySelectorAll('span').forEach(s=>s.onclick=()=>sheet(`<span class="tag">Brief</span><h3>${s.textContent}</h3><p>I den rigtige version lyser den bue eller det kort op, som sætningen handler om.</p>${close}`));
-  document.getElementById('briefmeta').textContent=TXT[L].bm;
   const C=CARDS[L];
   document.getElementById('cards').innerHTML=Object.entries(C).map(([a,l])=>`<button class="area" style="--c:${AREAS[a].c}" data-a="${a}"><div class="h">${AREAS[a].n}</div><div class="l${l?'':' quiet'}">${l||'Intet i dag'}</div></button>`).join('');
   document.querySelectorAll('.area').forEach(c=>c.onclick=()=>{const a=c.dataset.a;sheet(`${tag(a)}<h3>${AREAS[a].n}</h3><div class="meta">${L.toLowerCase()}: ${C[a]||'intet planlagt'}</div><p>Alt i livsområdet på dette zoomniveau:</p><ul><li>Aftaler og frister</li><li>Opgaver uden dato</li><li>Projekter og deres næste skridt</li><li>Noter fra samtalerne med Claude</li></ul>${close}`)});
   document.getElementById('ops').innerHTML=OPS[L].map(([h,l,n])=>`<button class="${n?'need':''}"><b>${h}</b> ${l}</button>`).join('');
   document.querySelectorAll('#ops button').forEach(o=>o.onclick=()=>o.classList.contains('need')?openNeeds():sheet(`<h3>${o.querySelector('b').textContent}</h3><div class="meta">${o.textContent.replace(o.querySelector('b').textContent,'').trim()}</div><p>Detaljer om driften.</p>${close}`));
-  drawLand(L);
+  link();
+}
+function link(){
+  const svg=document.getElementById('wheel'), cmap={};
+  for(const a in AREAS) cmap[AREAS[a].c.toLowerCase()]=a;
+  svg.querySelectorAll('path').forEach(p=>{const a=cmap[(p.getAttribute('fill')||'').toLowerCase()];if(a)p.dataset.a=a});
+  const rows=[...document.querySelectorAll('.area')];
+  const focus=a=>{svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
+  rows.forEach(r=>{r.onmouseenter=r.onfocus=()=>focus(r.dataset.a);r.onmouseleave=r.onblur=()=>focus(null)});
+  svg.querySelectorAll('[data-a]').forEach(p=>{p.addEventListener('mouseenter',()=>focus(p.dataset.a));p.addEventListener('mouseleave',()=>focus(null))});
 }
 function openNeeds(){sheet(`<span class="tag" style="--c:var(--need)"><i></i>Kræver dig</span><h3>3 ting venter</h3><ul>
 <li><b>Nr. 21.</b> Bestyrelsesmøde onsdag 14.00, foreløbigt fra Teams.<div class="btns"><button class="pri" data-close>Ja</button><button data-close>Nej</button></div></li>
