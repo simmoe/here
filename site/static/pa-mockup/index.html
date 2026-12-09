@@ -95,6 +95,22 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
 .tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.35;padding:6px 9px;border-radius:7px;max-width:260px;opacity:0;transition:opacity .08s}
 .tip.on{opacity:1}
 .tip span{color:#C9CED6}
+.detail{animation:none}
+@media (prefers-reduced-motion:no-preference){.detail{animation:slidein .18s ease-out}@keyframes slidein{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:none}}}
+.detail .back{border:0;background:none;padding:0;color:var(--ink2);cursor:pointer;font-size:13px;margin-bottom:12px}
+.detail .back:hover{color:var(--ink)}
+.detail h3{font-family:Fraunces,serif;font-weight:600;font-size:24px;line-height:1.15;margin:6px 0 4px}
+.detail .when2{font-size:14px;color:var(--ink2)}
+.detail .status{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;background:#EEF0EE;color:var(--ink)}
+.detail .status.need{background:#FBE7EE;color:var(--need)}
+.detail dl{margin:16px 0 0;border-top:1px solid var(--line)}
+.detail dl div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.detail dt{color:var(--ink3)}
+.detail dd{margin:0}
+.detail dd a{color:var(--ink);text-underline-offset:3px}
+.detail dd .sub{color:var(--ink2);font-size:12.5px}
+.detail textarea{width:100%;min-height:74px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13.5px/1.45 Inter;color:var(--ink);background:#fff;resize:vertical}
+.detail .draft{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
 .tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2)}
 .tag i{width:9px;height:9px;border-radius:2px;background:var(--c)}
 @media (max-width:760px){
@@ -127,10 +143,13 @@ h2{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 6px}
       </div>
     </div>
     <aside class="side">
+      <div id="detail" class="detail" hidden></div>
+      <div id="areasPane">
       <h2>Livsområder</h2>
       <div class="areas" id="cards"></div>
       <div class="ops" id="ops"></div>
   <div class="foot">Mock-up med eksempeldata. Klik inde i hjulet for at zoome ind, udenfor for at zoome ud, eller scroll. Peg på et livsområde for at se dets buer i hjulet.</div>
+      </div>
     </aside>
   </div>
 </div>
@@ -241,6 +260,33 @@ const DAY=[
   {a:'mus',s:19,e:21.5,t:'Fællesbandet øver',m:'Baboska'},
   {a:'oko',s:13.5,e:14,t:'Frist: indberet kørsel',m:'Økonomi',lane:1,dead:1},
 ];
+const CONV_EV={a:'udv',s:12.5,e:13.3,t:'Samtale med Claude',m:'brainstorm: hjulet',conv:1};
+const DET={
+ 'Informatik C':{src:'Studica',where:'Lokale 3.14',st:'Afsluttet',rel:[['Lektionsside','Lektion 14: Databaser og ER-diagrammer'],['Aflevering','ER-diagram, frist fredag 23.59']],note:'Gennemgå normalisering igen; halvdelen var i tvivl.',act:[['Åbn lektionssiden',1],['Åbn i Studica']]},
+ 'Teknikfag A – DDU':{src:'Studica',where:'Værkstedet',st:'I gang, 39 min tilbage',rel:[['Lektionsside','Uge 50: Prototype på laserskæreren'],['Teams','1 spørgsmål om afleveringen i Generel']],note:'',act:[['Åbn lektionssiden',1],['Åbn Teams-tråden']]},
+ 'Møde om AI i undervisningen':{src:'Outlook',where:'Lærerværelset',st:'Næste, om 1 t 9 min',rel:[['Dagsorden','AI-politik for 1.g, udkast 2'],['Deltagere','Pædagogisk udvalg, 5 personer']],note:'Tag eksemplet med Fokus-forsøget med.',act:[['Åbn i Outlook',1]]},
+ 'Bestyrelsesmøde':{src:'Teams-besked kl. 11.02',where:'Teams-møde',st:'Foreløbig, venter på dit ja',need:1,rel:[['Fra','Formanden i Tekniklærerforeningen'],['Kalender','Lægges i Google Kalender, når du siger ja']],draft:'Det er en aftale. Vi ses kl. 14.',act:[['Ja, læg den fast',1],['Nej, fjern den'],['Ret svaret']]},
+ 'Frist: indberet kørsel':{src:'Opgave nr. 17',where:'',st:'Frist i dag',rel:[['Hvor','Skolens lønsystem'],['Sidst','Indberettet 10. november']],note:'',act:[['Gjort',1],['Udsæt til i morgen']]},
+ 'Hent Emmy':{src:'Kalenderen «Åsa, Simon»',where:'',st:'Børneuge',rel:[['Hvorfor tidligt','Fællesbandet øver kl. 19']],note:'',act:[['Åbn i kalenderen']]},
+ 'Fællesbandet øver':{src:'Kalenderen «Simon & Anna»',where:'Baboska',st:'I aften',rel:[['Sætliste','Fredagens koncert, 14 numre'],['Akkorder','faellesbandet.web.app']],note:'Ny version af nummer 9 skal prøves.',act:[['Åbn sætlisten',1]]},
+ 'Samtale med Claude':{src:'Claude, personal-assistant',where:'',st:'Afsluttet',rel:[['Beslutninger','Livsområder i højre kolonne, sedler som liste i tidsrækkefølge'],['Åbent','Hvad sker der ved klik i måned og år']],note:'Hjulet er motivet, kortene er livsområderne. Detaljekortet erstatter popup-vinduet.',act:[['Åbn samtalen',1]]}
+};
+let SEL=null;
+function showDetail(ev){
+  SEL=ev; const D=DET[ev.t]||{rel:[],act:[]}, a=AREAS[ev.a];
+  const det=document.getElementById('detail'); document.getElementById('areasPane').hidden=true; det.hidden=false;
+  det.innerHTML=`<button class="back" id="back">‹ Livsområder</button>
+  <div>${tag(ev.a)}</div><h3>${ev.t}</h3>
+  <div class="when2">${fmt(ev.s)}–${fmt(ev.e)}${D.where?' · '+D.where:''}</div>
+  <span class="status${D.need?' need':''}">${D.st||''}</span>
+  <dl><div><dt>Kilde</dt><dd>${D.src||'Google Kalender'}</dd></div>${D.rel.map(([k,v])=>`<div><dt>${k}</dt><dd><a href="#" onclick="return false">${v}</a></dd></div>`).join('')}</dl>
+  ${D.draft?`<h2 style="margin-top:16px">Svarudkast</h2><div class="draft">${D.draft}</div>`:''}
+  ${D.note!==undefined&&!D.draft?`<h2 style="margin-top:16px">Note</h2><textarea placeholder="Skriv en note til aftalen">${D.note||''}</textarea>`:''}
+  <div class="btns">${D.act.map(([t,pri])=>`<button class="${pri?'pri':''}">${t}</button>`).join('')}</div>`;
+  det.querySelector('#back').onclick=closeDetail;
+  showEv(null);
+}
+function closeDetail(){SEL=null;document.getElementById('detail').hidden=true;document.getElementById('areasPane').hidden=false;showEv(null)}
 const CONVS=[[6.9,7.1,'Morgenbrief: spørgsmål om ugen'],[12.5,13.3,'Brainstorm: hjulet']];
 const JOBS=[[6.83,1,'Morgenbrief','#E8B84A'],[7.25,0,'Julekalendere','#8C2F39'],[7.5,2,'Loginkontrol: Outlook logget ud','#7A8590'],[7.75,1,'Teams: 2 svarudkast','#6264A7'],
  [8,0,'Teams','#6264A7'],[9,0,'Teams','#6264A7'],[10,1,'Gmail: 1 aftale fundet','#D0563F'],[11,3,'Teams: mødeforslag kl. 14','#6264A7'],
@@ -262,14 +308,15 @@ function drawDay(svg){
   DAY.forEach(ev=>{
     const r2=R-14-(ev.lane||0)*30, r1=r2-24, c=AREAS[ev.a].c;
     const p=ev._p=el('path',{d:sector(r1,r2,d(ev.s),d(ev.e)),fill:c,'fill-opacity':ev.tent?.18:(ev.e<NOW?.55:1),stroke:ev.tent?c:'none','stroke-width':1.4,'stroke-dasharray':ev.tent?'4 3':''},svg);
-    hit(p,()=>ev.tent?sheet(`${tag(ev.a)}<h3>${ev.t}</h3><div class="meta">${fmt(ev.s)}–${fmt(ev.e)} · ${ev.m}</div><p>Foreslået i en Teams-besked kl. 11.02. Aftalen ligger kun foreløbigt, indtil du svarer.</p><div class="btns"><button class="pri" data-close>Ja, læg den fast</button><button data-close>Nej, fjern den</button><button data-close>Luk</button></div>`)
+    hit(p,()=>showDetail(ev));
+    if(0)hit(p,()=>ev.tent?sheet(`${tag(ev.a)}<h3>${ev.t}</h3><div class="meta">${fmt(ev.s)}–${fmt(ev.e)} · ${ev.m}</div><p>Foreslået i en Teams-besked kl. 11.02. Aftalen ligger kun foreløbigt, indtil du svarer.</p><div class="btns"><button class="pri" data-close>Ja, læg den fast</button><button data-close>Nej, fjern den</button><button data-close>Luk</button></div>`)
       :eventSheet(ev.a,ev.t,`${fmt(ev.s)}–${fmt(ev.e)}${ev.m?' · '+ev.m:''}`,`<p>Kilde: ${ev.src||'Google Kalender'}.</p>`));
     ev._click=()=>p.dispatchEvent(new MouseEvent('click',{bubbles:false}));
     p.addEventListener('mouseenter',()=>showEv(ev)); p.addEventListener('mouseleave',()=>showEv(null));
   });
   // conversations with Claude
   el('circle',{r:168,fill:'none',stroke:'var(--line)'},svg);
-  CONVS.forEach(([s,e,t])=>hit(el('path',{d:sector(162,174,d(s),d(e)),fill:CONV},svg),()=>sheet(`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${t}</h3><div class="meta">${fmt(s)}–${fmt(e)}</div><p><b>Note</b> (kan rettes): Hjulet er motivet, kortene er livsområderne. Åbent: A/B-test af landskabet.</p>${close}`),`<b>Samtale med Claude</b><br><span>${fmt(s)} · ${t}</span>`));
+  CONVS.forEach(([s,e,t],i)=>{const cp=el('path',{d:sector(162,174,d(s),d(e)),fill:CONV},svg);if(i===1){CONV_EV._p=cp;CONV_EV._click=()=>showDetail(CONV_EV);cp.addEventListener('mouseenter',()=>showEv(CONV_EV));cp.addEventListener('mouseleave',()=>showEv(null));hit(cp,()=>showDetail(CONV_EV));return}hit(cp,()=>sheet(`<span class="tag" style="--c:${CONV}"><i></i>Samtale med Claude</span><h3>${t}</h3><div class="meta">${fmt(s)}–${fmt(e)}</div><p><b>Note</b> (kan rettes): Hjulet er motivet, kortene er livsområderne. Åbent: A/B-test af landskabet.</p>${close}`),`<b>Samtale med Claude</b><br><span>${fmt(s)} · ${t}</span>`)});
   // assistants
   el('circle',{r:134,fill:'none',stroke:'var(--line)'},svg);
   JOBS.forEach(([h,st,n,c])=>{
@@ -290,7 +337,7 @@ function drawDay(svg){
   callouts(svg,[...DAY.map(ev=>({ev,t:ev.s,a:d((ev.s+ev.e)/2),r:R-26-(ev.lane||0)*30,
       l1:`${fmt(ev.s)}  ${ev.t}${ev.tent?'?':''}`,
       l2:(ev.s<=NOW&&NOW<ev.e?'Nu · ':(ev===DAY[2]?'Næste · ':''))+(ev.m||`til ${fmt(ev.e)}`),need:ev.tent})),
-    ...CONVS.slice(1).map(([s0,e0,t])=>({t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
+    ...CONVS.slice(1).map(([s0,e0,t])=>({ev:CONV_EV,t:s0,a:d((s0+e0)/2),r:168,l1:`${fmt(s0)}  Samtale med Claude`,l2:t.replace('Brainstorm: ','brainstorm: ')}))],{list:1,gap:38});
 }
 
 // ---------- WEEK ----------
@@ -460,7 +507,8 @@ function render(){
 function showEv(ev,h){
   const svg=document.getElementById('wheel'), t1=document.getElementById('ct1'), t2=document.getElementById('ct2');
   if(!t1)return;
-  DAY.forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
+  if(!ev&&h==null&&SEL) ev=SEL;
+  [...DAY,CONV_EV].forEach(e=>{e._p&&e._p.classList.toggle('on',e===ev);e._g&&e._g.classList.toggle('on',e===ev)});
   svg.classList.toggle('focus',!!ev);
   if(ev){t1.textContent=fmt(ev.s);t2.textContent=ev.t.length>24?ev.t.slice(0,23)+'…':ev.t}
   else if(h!=null){t1.textContent=fmt(h);t2.textContent='Ledig'}
@@ -494,7 +542,7 @@ function link(){
   for(const a in AREAS) cmap[AREAS[a].c.toLowerCase()]=a;
   svg.querySelectorAll('path').forEach(p=>{const a=cmap[(p.getAttribute('fill')||'').toLowerCase()];if(a)p.dataset.a=a});
   const rows=[...document.querySelectorAll('.area')];
-  const focus=a=>{svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
+  const focus=a=>{if(!a&&SEL&&level===1){rows.forEach(r=>r.classList.remove('lit'));return showEv(null)}svg.classList.toggle('focus',!!a);svg.querySelectorAll('[data-a]').forEach(p=>p.classList.toggle('on',p.dataset.a===a));rows.forEach(r=>r.classList.toggle('lit',r.dataset.a===a))};
   rows.forEach(r=>{r.onmouseenter=r.onfocus=()=>focus(r.dataset.a);r.onmouseleave=r.onblur=()=>focus(null)});
   svg.querySelectorAll('[data-a]').forEach(p=>{p.addEventListener('mouseenter',()=>focus(p.dataset.a));p.addEventListener('mouseleave',()=>focus(null))});
 }
@@ -534,7 +582,7 @@ function drawDayLand(){
   sv.onmouseleave=()=>{const c=sv.querySelector('#lcur');c.setAttribute('x1',-10);c.setAttribute('x2',-10);scrub(null)};
   sv.onclick=e=>{const t=at(e);const ev=DAY.find(x=>x.s<=t&&t<x.e);if(ev)ev._click()};
 }
-function setLevel(l){l=Math.max(0,Math.min(4,l));if(l===level)return;level=l;render()}
+function setLevel(l){l=Math.max(0,Math.min(4,l));if(l===level)return;level=l;if(SEL)closeDetail();render()}
 document.getElementById('zoom').innerHTML=LEVELS.map(l=>`<button role="tab">${l}</button>`).join('');
 document.querySelectorAll('#zoom button').forEach((b,i)=>b.onclick=()=>setLevel(i));
 document.getElementById('prev').onclick=document.getElementById('next').onclick=()=>sheet(`<h3>Bladr</h3><p>Pilene bladrer én ${LEVELS[level].toLowerCase()} tilbage eller frem. I mock-uppen bliver du på samme sted.</p>${close}`);
