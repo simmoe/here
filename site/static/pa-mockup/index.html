@@ -29,7 +29,7 @@ svg.wheel{max-height:calc(100vh - 300px);min-height:380px}
 .btabs{display:flex;gap:16px;margin-top:6px;font-size:12.5px}
 .btabs button{border:0;background:none;padding:0 0 3px;cursor:pointer;color:var(--ink3);border-bottom:1.5px solid transparent}
 .btabs button.on{color:var(--ink);border-color:var(--ink)}
-.brief{font-family:Fraunces,serif;font-size:18px;line-height:1.5;margin:6px 0 0;color:var(--ink);max-width:68ch}
+.brief{font-family:Fraunces,serif;font-size:17px;line-height:1.55;margin:8px 0 0;color:var(--ink);max-height:132px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px 12px;scrollbar-width:thin;overscroll-behavior:contain}
 .brief span{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .brief span:hover{text-decoration-color:var(--ink3)}
 .brief .pre{color:var(--ink3);font-family:Inter;font-size:13px;display:block;margin-bottom:2px}
@@ -533,8 +533,8 @@ function scrub(h){
   showEv(ev||null,h);
 }
 const BRIEF={
-  morgen:{pre:'Morgenbrief, skrevet 6.50',txt:['Dagen er tæt mellem 12 og 15.','Bestyrelsesmødet kl. 14 er kun foreløbigt og venter på dit ja.','Outlook var logget ud i morges; linket ligger i Telegram.','I aften øver Fællesbandet på Baboska, så Emmy skal hentes allerede 16.30.']},
-  aften:{pre:'Aftenopsamlingen skrives kl. 21.45. Sådan så den ud i går:',txt:['Du nåede begge lektioner og fik sendt mailen til Rasmus med bilagene.','To ting gled: forberedelse til Programmering B og indberetning af kørsel.','I morgen starter 8.15, og der er ingen aftenaftaler.']}
+  morgen:{pre:'Morgenbrief, skrevet 6.50',txt:['Dagen er tæt mellem 12 og 15.','Bestyrelsesmødet kl. 14 er kun foreløbigt og venter på dit ja.','Outlook var logget ud i morges; linket ligger i Telegram.','I aften øver Fællesbandet på Baboska, så Emmy skal hentes allerede 16.30.','Fra Teams: to elever har spurgt til fristen for ER-diagrammet; der ligger et svarudkast.','I Gmail kom en bekræftelse på sætlisten til fredag, og den er lagt ind under Musik.','Kørselsindberetningen har frist i dag; den tager et kvarter og passer ind efter frokost.','Vejret i Valbyparken er tørt i morgen eftermiddag, hvis du vil nå haven før weekenden.']},
+  aften:{pre:'Aftenopsamlingen skrives kl. 21.45. Sådan så den ud i går:',txt:['Du nåede begge lektioner og fik sendt mailen til Rasmus med bilagene.','To ting gled: forberedelse til Programmering B og indberetning af kørsel.','I morgen starter 8.15, og der er ingen aftenaftaler.','Assistenterne kørte 46 gange; én fejlede, fordi Outlook var logget ud.','Ugen ser stadig tæt ud onsdag og fredag, men torsdag aften er fri.','Ny regel fra i dag: aftaler fra bestyrelsen lægges under Tekniklærerforeningen.']}
 };
 let briefMode='morgen';
 function drawBrief(L){
