@@ -33,7 +33,8 @@ svg.wheel{max-height:calc(100vh - 300px);min-height:380px}
 .brief span{cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;text-decoration-thickness:1.5px}
 .brief span:hover{text-decoration-color:var(--ink3)}
 .brief .pre{color:var(--ink3);font-family:Inter;font-size:13px;display:block;margin-bottom:2px}
-svg.wheel g.item{cursor:pointer}
+svg.wheel g.item{cursor:pointer;outline:none}
+svg.wheel .hit{outline:none}
 svg.wheel g.item:hover .co1,svg.wheel g.item.on .co1{text-decoration:underline}
 svg.wheel.focus [data-a]{opacity:.12;transition:opacity .12s}
 svg.wheel.focus [data-a].on{opacity:1}
@@ -579,6 +580,8 @@ function drawDayLand(){
   const sv=land.querySelector('svg');
   const at=e=>{const r=sv.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*w;return Math.max(0,Math.min(23.99,(x-pad)/(w-2*pad)*24))};
   sv.onmousemove=e=>{const t=at(e);const c=sv.querySelector('#lcur');c.setAttribute('x1',X(t));c.setAttribute('x2',X(t));scrub(t)};
+  let scrubbing=false; sv.addEventListener('mousemove',()=>scrubbing=true);
+  document.addEventListener('mousemove',e=>{if(scrubbing&&!sv.contains(e.target)){scrubbing=false;sv.onmouseleave()}});
   sv.onmouseleave=()=>{const c=sv.querySelector('#lcur');c.setAttribute('x1',-10);c.setAttribute('x2',-10);scrub(null)};
   sv.onclick=e=>{const t=at(e);const ev=DAY.find(x=>x.s<=t&&t<x.e);if(ev)ev._click()};
 }
