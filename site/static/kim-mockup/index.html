@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kim · morgen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --stone:#cfc9bf; --stone-d:#bdb6aa; --paper:#f7f1e4; --paper-d:#ece3d0;
+  --ink:#2b2420; --ink-2:#6b5f55; --crimson:#7c1f27; --crimson-d:#5e161d;
+  --brass:#a8864a; --brass-l:#d9c391;
+  --serif:'Cormorant Garamond', Georgia, serif; --sans:Inter, system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:var(--sans); color:var(--ink); min-height:100vh;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(ellipse at 80% 90%, rgba(0,0,0,.08), transparent 55%),
+    var(--stone);
+}
+.hall{display:grid;grid-template-columns:320px minmax(0,760px);gap:48px;justify-content:center;padding:48px 32px 80px}
+
+/* Kim's niche */
+.niche{position:sticky;top:32px;align-self:start;text-align:center}
+.arch{
+  position:relative;width:260px;height:520px;margin:0 auto;
+  border-radius:130px 130px 6px 6px;overflow:hidden;
+  background:var(--stone-d);
+  box-shadow:inset 0 0 0 1px rgba(168,134,74,.55), inset 0 0 0 8px var(--stone), inset 0 0 0 9px rgba(168,134,74,.35), inset 0 30px 60px rgba(0,0,0,.18);
+}
+.arch img{position:absolute;bottom:0;left:50%;height:96%;transform:translateX(-50%);opacity:0;transition:opacity .7s ease, transform .9s ease;mix-blend-mode:multiply;filter:saturate(1.05)}
+.arch img.on{opacity:1}
+.arch img.enter{transform:translateX(-120%)}
+.plinth{width:290px;height:14px;margin:0 auto;background:var(--brass);opacity:.55;border-radius:2px}
+.nameplate{display:inline-block;margin-top:18px;padding:6px 22px;border:1px solid var(--brass);color:var(--crimson);font-family:var(--serif);font-size:20px;letter-spacing:.12em;background:rgba(247,241,228,.6)}
+.whisper{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.45;color:var(--ink-2);margin:16px auto 0;max-width:280px;min-height:56px;transition:opacity .4s}
+
+/* The ledger */
+.ledger{
+  position:relative;background:var(--paper);padding:56px 64px 48px;border-radius:3px;
+  box-shadow:0 1px 0 rgba(0,0,0,.05), 0 30px 60px -30px rgba(60,40,20,.45), 0 0 0 1px rgba(168,134,74,.25);
+  background-image:repeating-linear-gradient(transparent 0 35px, rgba(168,134,74,.10) 35px 36px);
+}
+.ledger::before{content:"";position:absolute;left:40px;top:0;bottom:0;width:1px;background:rgba(124,31,39,.25)}
+.ribbon{position:absolute;top:-6px;right:72px;width:26px;height:92px;background:var(--crimson);clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%)}
+.kicker{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
+h1{font-family:var(--serif);font-weight:400;font-size:46px;margin:6px 0 4px;line-height:1.05}
+.rule{height:1px;background:linear-gradient(90deg,var(--brass),transparent);margin:18px 0 22px}
+.opening{font-family:var(--serif);font-size:23px;line-height:1.5;margin:0}
+.opening::first-letter{font-size:58px;float:left;line-height:.9;padding:6px 8px 0 0;color:var(--crimson)}
+
+.section{margin-top:44px}
+.section h2{font-family:var(--serif);font-weight:500;font-size:26px;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.section h2 small{font-family:var(--sans);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);font-weight:500}
+
+.entry{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(168,134,74,.25);transition:opacity .5s}
+.num{font-family:var(--serif);font-size:30px;color:var(--crimson);text-align:center}
+.what{cursor:pointer}
+.what b{font-weight:500;font-size:16px}
+.what p{margin:3px 0 0;font-size:14px;color:var(--ink-2);line-height:1.5}
+.what:hover b{color:var(--crimson)}
+.acts{display:flex;gap:8px;align-items:center}
+.choice{font:500 12px var(--sans);padding:6px 11px;border-radius:999px;border:1px solid rgba(168,134,74,.6);background:transparent;color:var(--ink);cursor:pointer}
+.choice.on{background:var(--crimson);border-color:var(--crimson);color:var(--paper)}
+.seal{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:var(--crimson);color:var(--paper);font-size:20px;display:grid;place-items:center;box-shadow:inset 0 0 0 3px var(--crimson-d), inset 0 0 0 4px rgba(217,195,145,.5);transition:transform .15s}
+.seal:hover{transform:scale(1.06) rotate(-4deg)}
+.stamp{position:absolute;right:4px;top:50%;transform:translate(0,-50%) rotate(-9deg) scale(1.4);opacity:0;pointer-events:none;
+  font-family:var(--serif);font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson);border:2px solid var(--crimson);padding:2px 12px;border-radius:4px;transition:all .35s cubic-bezier(.2,1.4,.4,1)}
+.entry.done .what,.entry.done .num{opacity:.38}
+.entry.done .acts{visibility:hidden}
+.entry.done .stamp{opacity:.85;transform:translate(0,-50%) rotate(-9deg) scale(1)}
+.all{font:500 13px var(--sans);letter-spacing:.06em;padding:10px 18px;border:1px solid var(--brass);background:transparent;color:var(--crimson);cursor:pointer;border-radius:2px}
+.all:hover{background:var(--crimson);color:var(--paper);border-color:var(--crimson)}
+
+.slot{font-family:var(--serif);font-size:20px;color:var(--brass);white-space:nowrap}
+.quiet{font-family:var(--serif);font-style:italic}
+.dream{margin-top:14px;padding:22px 26px;border:1px solid rgba(168,134,74,.45);background:rgba(255,255,255,.35);display:flex;gap:20px;align-items:center}
+.dream p{margin:0;font-family:var(--serif);font-size:21px;line-height:1.45}
+.dream .acts{flex-shrink:0}
+.note{font-size:14px;color:var(--ink-2);line-height:1.6;margin:14px 0 0}
+
+.write{margin-top:48px;display:flex;gap:14px;align-items:flex-end}
+.write textarea{flex:1;font-family:var(--serif);font-size:20px;line-height:1.4;padding:12px 4px;border:none;border-bottom:1px solid var(--brass);background:transparent;resize:none;color:var(--ink);outline:none}
+.write textarea::placeholder{color:#a3968a;font-style:italic}
+.err{color:var(--crimson);font-size:13px;margin:6px 0 0;min-height:18px}
+
+/* Drawer: the card on the silver tray */
+.veil{position:fixed;inset:0;background:rgba(43,36,32,.28);opacity:0;pointer-events:none;transition:opacity .35s}
+.veil.on{opacity:1;pointer-events:auto}
+.card{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--paper);padding:48px 44px;overflow:auto;
+  transform:translateX(102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:-30px 0 60px -30px rgba(40,25,15,.5);border-left:3px solid var(--brass)}
+.card.on{transform:none}
+.card .close{position:absolute;top:18px;right:20px;border:none;background:none;font-size:28px;color:var(--ink-2);cursor:pointer;font-family:var(--serif)}
+.card h3{font-family:var(--serif);font-weight:400;font-size:34px;margin:6px 0 0}
+.card .src{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass)}
+.card blockquote{margin:22px 0;padding:0 0 0 18px;border-left:2px solid var(--crimson);font-family:var(--serif);font-size:22px;line-height:1.45}
+.card .kim{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ink-2);line-height:1.5}
+.card .body{font-size:15px;line-height:1.65}
+
+@media (max-width:900px){
+  .hall{grid-template-columns:1fr;padding:20px 14px 60px;gap:20px}
+  .niche{position:relative;top:0;display:flex;align-items:flex-end;gap:16px;text-align:left}
+  .arch{width:110px;height:220px;border-radius:55px 55px 4px 4px;margin:0}
+  .plinth{display:none}
+  .whisper{margin:0;font-size:17px;min-height:0}
+  .nameplate{font-size:15px;margin:0 0 8px;padding:3px 12px}
+  .ledger{padding:36px 22px 32px}
+  .ledger::before{left:14px}
+  h1{font-size:36px}
+  .opening{font-size:20px}
+  .entry{grid-template-columns:30px minmax(0,1fr);}
+  .entry .acts{grid-column:2}
+  .dream{flex-direction:column;align-items:flex-start}
+  .card{top:auto;height:82vh;width:100vw;transform:translateY(102%);border-left:none;border-top:3px solid var(--brass);padding:36px 24px}
+}
+</style>
+</head>
+<body>
+<div class="hall">
+
+  <aside class="niche">
+    <div class="arch" id="arch">
+      <img src="kim-1.jpg" alt="" data-p="1">
+      <img src="kim-2.jpg" alt="" data-p="2">
+      <img src="kim-3.jpg" alt="" data-p="3">
+      <img src="kim-4.jpg" alt="" data-p="4">
+      <img src="kim-5.jpg" alt="Kim, overtjeneren" data-p="5">
+    </div>
+    <div>
+      <div class="plinth"></div>
+      <div class="nameplate">KIM</div>
+      <p class="whisper" id="whisper">Et øjeblik. Jeg kommer med protokollen.</p>
+    </div>
+  </aside>
+
+  <main class="ledger">
+    <div class="ribbon"></div>
+    <div class="kicker">Protokol · morgen</div>
+    <h1>Fredag 11. december</h1>
+    <div class="rule"></div>
+    <p class="opening">Godmorgen. Dagen er tæt mellem 10 og 15, og jeg har ryddet, hvad der kunne ryddes. Fire sager venter på dit ja. To kræver dig selv, og dem har jeg lagt i hullerne. Uge 7 ser i øvrigt usædvanligt luftig ud.</p>
+
+    <section class="section">
+      <h2>Til dit ja <button class="all" onclick="okAll()">Godkend alle fire</button></h2>
+
+      <div class="entry" data-id="jacob">
+        <div class="num">i</div>
+        <div class="what" onclick="openCard('jacob')"><b>En ven vil i biografen</b><p>En dokumentar i næste uge. Jeg foreslår torsdag, som er børnefri.</p></div>
+        <div class="acts"><button class="choice" onclick="pick(this)">ons</button><button class="choice on" onclick="pick(this)">tor</button><button class="choice" onclick="pick(this)">senere</button><button class="seal" aria-label="Godkend" onclick="ok('jacob')">✓</button></div>
+        <div class="stamp">Ekspederet</div>
+      </div>
+
+      <div class="entry" data-id="amin">
+        <div class="num">ii</div>
+        <div class="what" onclick="openCard('amin')"><b>En elev beder om at få fjernet fravær</b><p>Modul 2 i går, 2.g. Jeg retter det i Studica og svarer bagefter.</p></div>
+        <div class="acts"><button class="seal" aria-label="Godkend" onclick="ok('amin')">✓</button></div>
+        <div class="stamp">Ekspederet</div>
+      </div>
+
+      <div class="entry" data-id="sine">
+        <div class="num">iii</div>
+        <div class="what" onclick="openCard('sine')"><b>Opfølgningsmøde</b><p>Fredag 8. januar 8.30–10 i din kalender. Ingen kollisioner.</p></div>
+        <div class="acts"><button class="seal" aria-label="Godkend" onclick="ok('sine')">✓</button></div>
+        <div class="stamp">Ekspederet</div>
+      </div>
+
+      <div class="entry" data-id="jeppe">
+        <div class="num">iv</div>
+        <div class="what" onclick="openCard('jeppe')"><b>To bandøvninger</b><p>Torsdag 14. og 28. januar i den fælles kalender.</p></div>
+        <div class="acts"><button class="seal" aria-label="Godkend" onclick="ok('jeppe')">✓</button></div>
+        <div class="stamp">Ekspederet</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Dit eget arbejde <small>lagt i hullerne</small></h2>
+      <div class="entry">
+        <div class="num">·</div>
+        <div class="what" onclick="openCard('ret')"><b>Rettebunken fra 2.g</b><p>14 af 16 har afleveret. Feedback-frist mandag.</p></div>
+        <div class="slot">14.00–15.00</div>
+      </div>
+      <div class="entry">
+        <div class="num">·</div>
+        <div class="what" onclick="openCard('refl')"><b>Refleksionen om brætspil</b><p>Tre åbne valg. Anonymiseringen først.</p></div>
+        <div class="slot">20.00–20.45</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>I baggrunden <small>uden dato</small></h2>
+      <div class="dream">
+        <p>Qigong-retreatet. Uge 7 er børnefri og næsten tom. <span class="quiet">Jeg tillader mig blot at nævne det.</span></p>
+        <div class="acts"><button class="choice" onclick="openCard('qi')">kig på det</button><button class="choice" onclick="notNow(this)">ikke nu</button></div>
+      </div>
+      <p class="note">Til orientering: tre beskeder fra kolleger uden handling. En familiesag tager du selv.</p>
+    </section>
+
+    <div class="write">
+      <div style="flex:1;display:flex;flex-direction:column"><textarea id="ask" rows="1" placeholder="Et ord til Kim …" oninput="document.getElementById('err').textContent=''"></textarea><p class="err" id="err"></p></div>
+      <button class="seal" aria-label="Send til Kim" onclick="send()" style="margin-bottom:24px">➝</button>
+    </div>
+  </main>
+</div>
+
+<div class="veil" id="veil" onclick="closeCard()"></div>
+<aside class="card" id="card" aria-live="polite">
+  <button class="close" onclick="closeCard()" aria-label="Luk">×</button>
+  <div class="src" id="cSrc"></div>
+  <h3 id="cTitle"></h3>
+  <div class="body" id="cBody"></div>
+</aside>
+
+<script>
+const C = {
+  jacob:['Messenger · i går 21.14','Vennen','<blockquote>Skal vi se den nye dokumentar i næste uge?</blockquote><p class="src">Mit udkast</p><blockquote>God idé. Torsdag aften?</blockquote><p class="kim">Torsdag er børnefri, og øvningen ligger først ugen efter. Siger du ja, svarer jeg ham og lægger aftenen i den fælles kalender.</p>'],
+  amin:['Teams · i dag 7.02','En elev','<blockquote>Kan du fjerne mit fravær i modul 2 i går?</blockquote><p class="kim">Jeg retter fraværet i Studica først. Først når det står rigtigt, skriver jeg:</p><blockquote>Det er fjernet.</blockquote>'],
+  sine:['Mail · i går','Opfølgningsmøde','<p>Opfølgningsmøde, fredag 8. januar kl. 8.30–10.</p><p class="kim">Januar er tjekket. Ingen kollisioner, ingen børneuge.</p>'],
+  jeppe:['Messenger · i går','Bandet','<p>Bandøvning torsdag 14. og 28. januar, 16.30–21.</p><p class="kim">Begge ligger i børnefri uger. De kommer i den fælles kalender, så den anden også kan se dem.</p>'],
+  ret:['Studica','Rettebunken fra 2.g','<p>14 af 16 har afleveret. Feedback skal frigives senest mandag.</p><p class="kim">Jeg har lagt den lige efter sidste modul, før trætheden indfinder sig.</p>'],
+  refl:['Akademisk','Refleksionen om brætspil','<p>Udkastet er på 2.158 ord. Tre valg står åbne: anonymisering, testen på Mediegymnasiet og en omskrivningsrunde.</p><p class="kim">Jeg ville tage anonymiseringen først. Den afgør resten.</p>'],
+  qi:['Livsområde · krop og ro','Qigong-retreatet','<p>Uge 7 er børnefri, og kalenderen har kun to aftaler.</p><p class="kim">Jeg kan finde tre retreats inden for to timers kørsel og lægge dem frem til i aften. Kun hvis du vil.</p>']
+};
+const W = {
+  enter:'Et øjeblik. Jeg kommer med protokollen.',
+  stand:'Fire sager til dit ja. Resten har jeg taget mig af.',
+  offer:'Værsgo. Her er sagen.',
+  write:'Noteret. Jeg ekspederer.',
+  done:'Alt er klaret. Jeg står her, hvis du skulle få brug for mig.'
+};
+let pose=1;
+function show(p, text){
+  document.querySelectorAll('.arch img').forEach(i=>i.classList.toggle('on', +i.dataset.p===p));
+  pose=p;
+  if(text){const w=document.getElementById('whisper');w.style.opacity=0;setTimeout(()=>{w.textContent=text;w.style.opacity=1},250)}
+}
+function left(){return document.querySelectorAll('.entry[data-id]:not(.done)').length}
+function rest(){ left() ? show(2, W.stand) : show(5, W.done) }
+function openCard(k){
+  const [src,t,b]=C[k];
+  cSrc.textContent=src; cTitle.textContent=t; cBody.innerHTML=b;
+  card.classList.add('on'); veil.classList.add('on'); show(4, W.offer);
+}
+function closeCard(){ card.classList.remove('on'); veil.classList.remove('on'); rest(); }
+function pick(b){ b.parentNode.querySelectorAll('.choice').forEach(c=>c.classList.remove('on')); b.classList.add('on'); }
+let t;
+function ok(k){
+  document.querySelector('[data-id="'+k+'"]').classList.add('done');
+  show(3, W.write); clearTimeout(t); t=setTimeout(rest, 1600);
+}
+function okAll(){ ['jacob','amin','sine','jeppe'].forEach((k,i)=>setTimeout(()=>ok(k), i*260)); }
+function notNow(b){ b.closest('.dream').style.opacity=.45; show(2,'Selvfølgelig. Jeg nævner det igen, når der er plads.'); }
+function send(){
+  const a=document.getElementById('ask');
+  if(!a.value.trim()){ document.getElementById('err').textContent='Skriv et ord til Kim først.'; return; }
+  a.value=''; show(3,'Noteret. Det får du svar på i aftenbriefen.'); clearTimeout(t); t=setTimeout(rest, 2600);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeCard(); });
+const first=document.querySelector('.arch img[data-p="1"]');
+first.classList.add('enter');
+requestAnimationFrame(()=>requestAnimationFrame(()=>{ first.classList.add('on'); first.classList.remove('enter'); }));
+setTimeout(()=>show(2, W.stand), 1900);
+</script>
+</body>
+</html>
