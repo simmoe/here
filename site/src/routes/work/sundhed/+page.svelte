@@ -45,7 +45,9 @@
 			.map(([navn, rows]) => ({ navn, rows: rows.sort((a, b) => a.dato.localeCompare(b.dato)) }))
 			.sort((a, b) => a.navn.localeCompare(b.navn, 'da'));
 	});
-	const outside = (p: Prove) => typeof p.vaerdi === 'number' && ((p.lav != null && p.vaerdi < p.lav) || (p.hoj != null && p.vaerdi > p.hoj));
+	// The lab's own flag wins; else compare with the range.
+	const outside = (p: Prove) =>
+		p.markering ? p.markering !== 'Normal' : typeof p.vaerdi === 'number' && ((p.lav != null && p.vaerdi < p.lav) || (p.hoj != null && p.vaerdi > p.hoj));
 
 	const W = 240, H = 56, PAD = 6;
 	function spark(rows: Prove[]) {

@@ -19,7 +19,21 @@ export type ProgramPunkt = {
 	paamind?: boolean;
 };
 export type LogPost = { id: string; art: 'traening' | 'kost'; dato: string; aktivitet: string; note?: string; antal?: number };
-export type Prove = { id: string; art: 'prove'; dato: string; analyse: string; vaerdi: number | string; enhed?: string; lav?: number; hoj?: number };
+export type Prove = {
+	id: string;
+	art: 'prove';
+	dato: string;
+	analyse: string;
+	vaerdi: number | string;
+	enhed?: string;
+	lav?: number;
+	hoj?: number;
+	kilde?: string;
+	npu?: string;
+	markering?: 'Normal' | 'Forhoejet' | 'Nedsat';
+	refTekst?: string;
+	type?: 'biokemi' | 'mikrobiologi';
+};
 
 class Sundhed {
 	program = $state<ProgramPunkt[]>([]);
@@ -37,7 +51,10 @@ class Sundhed {
 				const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Record<string, unknown> & { id: string; art?: string });
 				this.program = ((docs.find((d) => d.id === 'program')?.punkter as ProgramPunkt[]) ?? []);
 				this.log = docs.filter((d) => d.art === 'traening' || d.art === 'kost') as unknown as LogPost[];
-				this.prover = docs.filter((d) => d.art === 'prove') as unknown as Prove[];
+				const alle = docs.filter((d) => d.art === 'prove') as unknown as Prove[];
+				// sundhed.dk is the source of record; another source's value is hidden on a day sundhed.dk covers.
+				const covered = new Set(alle.filter((p) => p.kilde === 'sundhed.dk').map((p) => p.dato));
+				this.prover = alle.filter((p) => p.kilde === 'sundhed.dk' || !covered.has(p.dato));
 				this.ready = true;
 				this.error = '';
 			},
