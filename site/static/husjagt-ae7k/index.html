@@ -31,7 +31,7 @@ button.house small{color:var(--mute)}
 .tip{font:600 13px system-ui}
 dialog{border:0;border-radius:14px;padding:0;width:min(920px,94vw);max-height:92vh;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(20,30,26,.55)}
-.m{display:grid;grid-template-columns:1.3fr 1fr;max-height:92vh}
+.m{position:relative;display:grid;grid-template-columns:1.3fr 1fr;max-height:92vh}
 .gal{position:relative;background:#111;min-height:320px}
 .gal img{width:100%;height:100%;object-fit:cover;display:block;max-height:92vh}
 .gal button{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.85);width:38px;height:38px;border-radius:50%;font-size:22px;cursor:pointer}
@@ -121,11 +121,11 @@ Object.entries(H).forEach(([id,h])=>{
  m.bindTooltip(`<span class="tip">${esc(h.name)} · ${esc(h.price)}</span>`,{direction:'top',offset:[0,-12]});
  m.on('click',()=>open(id));
 });
-map.fitBounds(all,{padding:[30,30]});
+const fit=()=>{map.invalidateSize();map.fitBounds(all,{padding:[30,30]})};fit();window.addEventListener('load',fit);
 const dlg=document.getElementById('dlg'),M=document.getElementById('m');
 function open(id){
  const h=H[id];let i=0;
- M.innerHTML=`<div class="gal"><button class="x" aria-label="Luk">×</button><img id="big" alt="">${h.imgs.length>1?'<button class="p" aria-label="Forrige">‹</button><button class="n" aria-label="Næste">›</button><span id="cnt"></span>':''}</div>
+ M.innerHTML=`<button class="x" aria-label="Luk">×</button><div class="gal"><img id="big" alt="">${h.imgs.length>1?'<button class="p" aria-label="Forrige">‹</button><button class="n" aria-label="Næste">›</button><span id="cnt"></span>':''}</div>
  <div class="info"><p class="place">${h.d===1?'Tirsdag':'Onsdag'} · nr. ${h.n} · ${esc(h.place)}</p><h3>${esc(h.name)}</h3><p class="price">${esc(h.price)}</p>
  <table><tbody>${h.facts.map(f=>`<tr><th scope="row">${esc(f[0])}</th><td>${esc(f[1])}</td></tr>`).join('')}</tbody></table>
  <div class="two"><div><h4>Det gode</h4><ul>${h.godt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>Tjek ved visningen</h4><ul>${h.tjek.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
