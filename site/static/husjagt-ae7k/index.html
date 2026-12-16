@@ -25,6 +25,7 @@ button.house:hover,button.house:focus-visible{background:#e8ebe4}
 button.house b{display:block}
 button.house small{color:var(--mute)}
 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 12px system-ui;margin-right:6px;vertical-align:1px}
+.vis{display:block;color:#a0522d;font-size:13px;margin:4px 0 8px}
 .note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 #map{height:100%}
 .pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px system-ui;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -59,7 +60,7 @@ th{font-weight:600;width:42%;color:var(--mute)}
  <h1>Husjagt i Skåne og Halland</h1>
  <p class="sub">Seks huse på to dage, tirsdag 29. og onsdag 30. december. Klik på et hus på listen eller kortet for at se det.</p>
  <div id="plan"></div>
- <p class="note">Tiderne er et forslag. Hver visning er sat til 45 minutter, og køretiderne er beregnet uden trafik. Mæglerne er ikke skrevet til endnu. Det sker, når ruten er godkendt.</p>
+ <p class="note">Tiderne er et forslag. Hver visning er sat til 45 minutter, og køretiderne er beregnet uden trafik. Mæglerne er skrevet til, men ingen tider er bekræftet endnu.</p>
 </aside>
 <div id="map" role="region" aria-label="Kort over ruten"></div>
 </div>
@@ -77,7 +78,7 @@ const H={
   imgs:['bog1','bog2','bog3','bog4','bog6','bog5'],
   facts:[['Type','Fritidshus'],['Bygget','1970'],['Bolig','63 m² + 11 m²'],['Rum','4 rum, 2 soverum'],['Grund','2.626 m²'],['Pris','Sat 9 % ned']],
   godt:['Midt i skoven','Gæstehytte','Billigst på ruten'],tjek:['Kan det bruges om vinteren?','Afstand til badesø'],
-  maegler:'Danfors',url:'https://www.hemnet.se/bostad/fritidsboende-4rum-hishult-laholms-kommun-bogilts-stugomrade-140-21771839'},
+  visning:'Mægleren kan kun vise huset kl. 10 den 29. december. Vi har ikke svaret hende endnu.',maegler:'Danfors',url:'https://www.hemnet.se/bostad/fritidsboende-4rum-hishult-laholms-kommun-bogilts-stugomrade-140-21771839'},
  asljunga:{n:3,d:1,name:'Norra Sonnarpsvägen 37',place:'Åsljunga, Örkelljunga kommun',price:'1.295.000 SEK',ll:[56.3125,13.3549],
   imgs:['nsv1','nsv4','nsv5','nsv2','nsv7','nsv3','nsv8'],
   facts:[['Type','Vinterbonet fritidshus'],['Bygget','1950'],['Bolig','86 m²'],['Rum','3 rum, 1–2 soverum'],['Grund','1.444 m²']],
@@ -110,7 +111,7 @@ document.getElementById('plan').innerHTML=PLAN.map(p=>`<section class="day"><h2>
  if(s[0]==='drive'){const l=legs(p.d)[s[1]];return `<div class="drive">${l[0]>=60?Math.floor(l[0]/60)+' t '+(l[0]%60)+' min':l[0]+' min'} · ${l[1]} km</div>`}
  const h=H[s[1]];
  if(!h)return `<div class="step"><span class="t">${s[0]}</span><span><b>${esc(s[1])}</b> <small style="color:var(--mute)">${esc(s[2]||'')}</small></span></div>`;
- return `<div class="step"><span class="t">${s[0]}</span><button class="house" data-id="${s[1]}"><b><span class="num" style="background:${col(h.d)}">${h.n}</span>${esc(h.name)}</b><small>${esc(h.place)} · ${esc(h.price)}${s[2]?' · '+esc(s[2]):''}</small></button></div>`;
+ return `<div class="step"><span class="t">${s[0]}</span><button class="house" data-id="${s[1]}"><b><span class="num" style="background:${col(h.d)}">${h.n}</span>${esc(h.name)}</b><small>${esc(h.place)} · ${esc(h.price)}${s[2]?' · '+esc(s[2]):''}</small>${h.visning?`<small class="vis">${esc(h.visning)}</small>`:''}</button></div>`;
 }).join('')}</section>`).join('');
 const map=L.map('map',{scrollWheelZoom:true});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
@@ -128,7 +129,7 @@ function open(id){
  M.innerHTML=`<button class="x" aria-label="Luk">×</button><div class="gal"><img id="big" alt="">${h.imgs.length>1?'<button class="p" aria-label="Forrige">‹</button><button class="n" aria-label="Næste">›</button><span id="cnt"></span>':''}</div>
  <div class="info"><p class="place">${h.d===1?'Tirsdag':'Onsdag'} · nr. ${h.n} · ${esc(h.place)}</p><h3>${esc(h.name)}</h3><p class="price">${esc(h.price)}</p>
  <table><tbody>${h.facts.map(f=>`<tr><th scope="row">${esc(f[0])}</th><td>${esc(f[1])}</td></tr>`).join('')}</tbody></table>
- <div class="two"><div><h4>Det gode</h4><ul>${h.godt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>Tjek ved visningen</h4><ul>${h.tjek.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+ ${h.visning?`<p class="vis">${esc(h.visning)}</p>`:''}<div class="two"><div><h4>Det gode</h4><ul>${h.godt.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>Tjek ved visningen</h4><ul>${h.tjek.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
  <div class="row"><span>Mægler: ${esc(h.maegler)}</span><a class="btn" href="${esc(h.url)}" target="_blank" rel="noopener">Se annoncen</a></div></div>`;
  const big=M.querySelector('#big'),cnt=M.querySelector('#cnt');
  const go=k=>{i=(k+h.imgs.length)%h.imgs.length;big.src=`img/${h.imgs[i]}.jpg`;big.alt=`${h.name}, billede ${i+1}`;if(cnt)cnt.textContent=`${i+1} / ${h.imgs.length}`};
