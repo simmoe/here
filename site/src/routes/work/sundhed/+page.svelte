@@ -21,13 +21,22 @@
 
 	const due = (p: ProgramPunkt, d: string) =>
 		p.hyppighed === 'dagligt' || (p.hyppighed === 'hver2' && !!p.start && d >= p.start && Math.round((noon(d) - noon(p.start)) / DAY) % 2 === 0);
-	const did = (id: string, d: string) => sundhed.log.some((e) => e.aktivitet === id && e.dato === d);
+	// Same rule as dayStatus in personal-assistant/scripts/sundhed-core.mjs.
+	function status(p: ProgramPunkt, d: string): { gjort: boolean; variant?: string; sprunget?: boolean } {
+		const es = sundhed.log.filter((e) => e.aktivitet === p.id && e.dato === d);
+		if (es.some((e) => e.sprunget)) return { gjort: false, sprunget: true };
+		const v = es.find((e) => e.variant);
+		if (v) return { gjort: true, variant: v.variant };
+		if (es.length) return { gjort: true };
+		return { gjort: !!p.auto && d >= (p.start ?? '0000') && d <= today };
+	}
 	const rule = (p: ProgramPunkt) =>
 		p.hyppighed === 'dagligt'
 			? `Hver dag${p.minutter ? `, ca. ${p.minutter} min` : ''}`
 			: p.hyppighed === 'ugentlig'
 				? `Mindst ${p.gange ?? 1} gang om ugen`
 				: `Hver anden dag${p.saet ? `, ${p.saet} × ${p.gentagelser}` : ''}`;
+	const ruleFull = (p: ProgramPunkt) => rule(p) + (p.standard ? `, ${p.standard}` : '');
 
 	const kost = $derived(sundhed.log.filter((e) => e.art === 'kost').sort((a, b) => b.dato.localeCompare(a.dato)).slice(0, 10));
 	const andet = $derived(
@@ -88,10 +97,13 @@
 						<tbody>
 							{#each sundhed.program as p (p.id)}
 								<tr>
-									<th scope="row"><b>{p.navn}</b><br /><span class="w-meta">{rule(p)}</span></th>
+									<th scope="row"><b>{p.navn}</b><br /><span class="w-meta">{ruleFull(p)}</span></th>
 									{#each days as d (d)}
+										{@const st = status(p, d)}
 										<td class="sh-cell">
-											{#if did(p.id, d)}<span class="sh-dot sh-done" title="Gjort"></span>
+											{#if st.variant}<span class="sh-dot sh-variant" title="{st.variant[0].toUpperCase() + st.variant.slice(1)}{p.standard ? ` i stedet for ${p.standard}` : ''}"></span>
+											{:else if st.sprunget}<span class="sh-dot sh-miss" title="Sprunget over"></span>
+											{:else if st.gjort}<span class="sh-dot sh-done" title="Gjort{p.standard ? `: ${p.standard}` : ''}"></span>
 											{:else if p.hyppighed === 'hver2' && due(p, d) && d <= today}<span class="sh-dot sh-miss" title="Ikke noteret"></span>
 											{:else if due(p, d) && p.hyppighed === 'hver2'}<span class="sh-dot sh-plan" title="Planlagt"></span>{/if}
 										</td>
@@ -101,7 +113,7 @@
 						</tbody>
 					</table>
 				</div>
-				<p class="w-note">Fyldt prik: noteret. Hul prik: planlagt eller ikke noteret. Qigong noteres kun, hvis du selv siger det.</p>
+				<p class="w-note">Fyldt prik: gjort. Lys prik: gjort på en anden måde (hold musen over den). Hul prik: planlagt eller ikke gjort. Qigong regnes som gjort hver dag, medmindre du siger andet.</p>
 			{/if}
 		</section>
 
@@ -161,6 +173,7 @@
 	.sh-cell { text-align: center !important; min-width: 2.6rem; }
 	.sh-dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; }
 	.sh-done { background: var(--accent); }
+	.sh-variant { background: var(--accent); opacity: 0.45; }
 	.sh-plan { border: 1.5px solid var(--ink-faint); }
 	.sh-miss { border: 1.5px solid #c0392b; }
 	.sh-labs { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem 1.5rem; }

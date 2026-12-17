@@ -17,8 +17,11 @@ export type ProgramPunkt = {
 	saet?: number;
 	gentagelser?: number;
 	paamind?: boolean;
+	/** dagligt only: done every day from `start` with `standard`, unless the day has an exception. */
+	auto?: boolean;
+	standard?: string;
 };
-export type LogPost = { id: string; art: 'traening' | 'kost'; dato: string; aktivitet: string; note?: string; antal?: number };
+export type LogPost = { id: string; art: 'traening' | 'kost'; dato: string; aktivitet: string; note?: string; antal?: number; variant?: string; sprunget?: boolean };
 export type Prove = {
 	id: string;
 	art: 'prove';
