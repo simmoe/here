@@ -60,7 +60,7 @@ th{font-weight:600;width:42%;color:var(--mute)}
  <h1>Husjagt i Skåne og Halland</h1>
  <p class="sub">Seks huse på to dage, tirsdag 29. og onsdag 30. december. Klik på et hus på listen eller kortet for at se det.</p>
  <div id="plan"></div>
- <p class="note"><b>Airbnb til nytår: ikke booket endnu.</b> Vi bliver i Sverige til nytår, så onsdagens rute slutter ved Airbnb'en og ikke i København. Køretiden kommer på, når den er booket.</p>
+ <p class="note"><b>Airbnb: loftet ved Örkelljunga, booket 29.12.–1.1.</b> Begge dage slutter dér, og vi fejrer nytår i Sverige. Bögilt 140 og Trusserödsvägen er droppet.</p>
  <p class="note">Tiderne er et forslag. Hver visning er sat til 45 minutter, og køretiderne er beregnet uden trafik. Tiderne, mæglerne har bekræftet, står ved husene.</p>
 </aside>
 <div id="map" role="region" aria-label="Kort over ruten"></div>
@@ -68,18 +68,18 @@ th{font-weight:600;width:42%;color:var(--mute)}
 <dialog id="dlg"><div class="m" id="m"></div></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const R={"d1":{"geom":[[12.4969,55.7338],[12.4745,55.7381],[12.4513,55.7333],[12.4483,55.7032],[12.4226,55.6731],[12.429,55.6313],[12.4515,55.6157],[12.5158,55.614],[12.5432,55.6293],[12.6701,55.633],[12.7965,55.5826],[12.8605,55.5686],[12.9238,55.5643],[12.9714,55.5466],[13.0601,55.5511],[13.1099,55.5791],[13.1171,55.6034],[13.0985,55.6518],[13.0893,55.7236],[13.0741,55.7336],[13.0008,55.7545],[12.9728,55.7759],[12.9255,55.8357],[12.8828,55.8623],[12.863,55.9047],[12.822,55.9346],[12.7801,55.9939],[12.7796,56.0849],[12.8422,56.141],[12.8535,56.1887],[12.8972,56.2223],[12.8945,56.2725],[12.9159,56.3404],[12.9354,56.3566],[12.9509,56.4244],[13.0722,56.3928],[13.0793,56.4069],[13.1178,56.4093],[13.121,56.4166],[13.1718,56.4142],[13.2085,56.4215],[13.2253,56.4267],[13.2341,56.4413],[13.315,56.4263],[13.3592,56.4286],[13.3474,56.4265],[13.4489,56.4037],[13.4711,56.3711],[13.4531,56.348],[13.3996,56.3105],[13.3637,56.3082],[13.3548,56.3125],[13.3668,56.3081],[13.3282,56.2908],[13.2828,56.2831]],"legs":[[139,181],[29,21],[25,24],[10,8]]},"d2":{"geom":[[13.2828,56.2831],[13.3343,56.2873],[13.3677,56.2566],[13.4523,56.2515],[13.5837,56.2136],[13.5903,56.2042],[13.5679,56.1891],[13.5758,56.1652],[13.5975,56.1594],[13.6041,56.1486],[13.5996,56.0988],[13.583,56.0787],[13.5328,56.0598],[13.5125,56.0441],[13.5198,56.041],[13.5125,56.0441],[13.5036,56.0355],[13.5074,56.0177],[13.5445,56.0032],[13.5752,55.9792],[13.5546,55.9359],[13.583,55.9252],[13.6289,55.8871],[13.6758,55.7906],[13.7461,55.8028],[13.7667,55.7866],[13.7596,55.7841],[13.793,55.7749],[13.8381,55.7871],[13.8679,55.7866],[13.939,55.7536],[14.0277,55.7787],[14.0836,55.7798],[14.0783,55.7835]],"legs":[[54,47],[49,42],[33,25]]}};
+const R={"d1":{"geom":[[12.4969,55.7338],[12.4745,55.7381],[12.4513,55.7333],[12.4483,55.7032],[12.4226,55.6731],[12.429,55.6313],[12.4515,55.6157],[12.5158,55.614],[12.5432,55.6293],[12.6701,55.633],[12.7965,55.5826],[12.8605,55.5686],[12.9238,55.5643],[12.9714,55.5466],[13.0601,55.5511],[13.1099,55.5791],[13.1171,55.6034],[13.0985,55.6518],[13.0893,55.7236],[13.0741,55.7336],[13.0008,55.7545],[12.9728,55.7759],[12.9255,55.8357],[12.8828,55.8623],[12.863,55.9047],[12.822,55.9346],[12.7801,55.9939],[12.7796,56.0849],[12.8422,56.141],[12.8535,56.1887],[12.8972,56.2223],[12.8945,56.2725],[12.9159,56.3404],[12.9354,56.3566],[12.9509,56.4244],[13.0722,56.3928],[13.0793,56.4069],[13.1178,56.4093],[13.121,56.4166],[13.1718,56.4142],[13.2085,56.4215],[13.2253,56.4267],[13.2341,56.4413],[13.315,56.4263],[13.3592,56.4286],[13.3474,56.4265],[13.4489,56.4037],[13.4711,56.3711],[13.4531,56.348],[13.3996,56.3105],[13.3637,56.3082],[13.3548,56.3125],[13.3668,56.3081],[13.3282,56.2908],[13.2828,56.2831]],"legs":[[139,181],[29,21],[25,24],[10,8]]},"d2":{"geom":[[13.2828,56.2831],[13.3343,56.2873],[13.3677,56.2566],[13.4523,56.2515],[13.5837,56.2136],[13.5903,56.2042],[13.5679,56.1891],[13.5758,56.1652],[13.5975,56.1594],[13.6041,56.1486],[13.5996,56.0988],[13.583,56.0787],[13.5328,56.0598],[13.5125,56.0441],[13.5198,56.041],[13.5125,56.0441],[13.5036,56.0355],[13.5074,56.0177],[13.5445,56.0032],[13.5752,55.9792],[13.5546,55.9359],[13.583,55.9252],[13.6289,55.8871],[13.6758,55.7906],[13.7461,55.8028],[13.7714,55.7831],[13.7596,55.7841],[13.7667,55.7866],[13.7461,55.8028],[13.6759,55.7906],[13.6289,55.8871],[13.583,55.9252],[13.5558,55.936],[13.5601,55.9505],[13.5968,55.9792],[13.6291,55.9924],[13.7342,56.0611],[13.7453,56.0747],[13.7312,56.1139],[13.7398,56.142],[13.7565,56.156],[13.6911,56.1726],[13.6593,56.2024],[13.5906,56.2066],[13.579,56.2164],[13.4523,56.2515],[13.3677,56.2566],[13.3419,56.2847],[13.2842,56.2895],[13.2761,56.3393],[13.2371,56.3384],[13.2688,56.3405],[13.2822,56.334],[13.2749,56.3148],[13.2828,56.2831]],"legs":[[54,47],[51,43],[108,101],[14,10]]}};
 const H={
  yllevad:{n:1,d:1,name:'Yllevad 17',place:'Våxtorp, Laholms kommun',price:'1.195.000 SEK',ll:[56.4069,13.0790],
   imgs:['yll1','yll2','yll3','yll4','yll5','yll6','yll7'],
   facts:[['Type','Villa i et plan med kælder'],['Bygget','1974'],['Bolig','101 m² + 134 m² kælder'],['Rum','5 rum, 3–4 soverum'],['Grund','2.069 m²'],['Til Vallåsen','ca. 10 min']],
   godt:['Rødt træhus med udsigt over Hallandsåsen','Stensån 81 m fra huset','Plads til 7'],tjek:['Meget er originalt fra 1970erne','Høj drift'],
   visning:'Bekræftet: tirsdag 29. december kl. 11.45. Egen brønd og eget afløb; mægleren har sendt besigtigelsesrapporten.',maegler:'LF Fastighetsförmedling Laholm',url:'https://www.lansfast.se/till-salu/villa/halland/laholm/vaxtorp/yllevad-17/obj5q3blnx3cnjl6tdlvn/'},
- hishult:{n:2,d:1,name:'Bögilts stugområde 140',place:'Hishult, Laholms kommun',price:'1.050.000 SEK',ll:[56.4292,13.3586],
-  imgs:['bog1','bog2','bog3','bog4','bog6','bog5'],
-  facts:[['Type','Fritidshus'],['Bygget','1970'],['Bolig','63 m² + 11 m²'],['Rum','4 rum, 2 soverum'],['Grund','2.626 m²'],['Pris','Sat 9 % ned']],
-  godt:['Midt i skoven','Gæstehytte','Billigst på ruten'],tjek:['Kan det bruges om vinteren?','Afstand til badesø'],
-  visning:'Mægleren kan kun vise huset kl. 10 den 29. december. Vi har ikke svaret hende endnu.',maegler:'Danfors',url:'https://www.hemnet.se/bostad/fritidsboende-4rum-hishult-laholms-kommun-bogilts-stugomrade-140-21771839'},
+ hishult:{n:2,d:1,name:'Bögilts stugområde 176',place:'Hishult, Laholms kommun',price:'se annoncen',ll:[56.4292,13.3586],
+  imgs:[],
+  facts:[['Type','Fritidshus i samme stugområde som 140'],['Status','Forespurgt 19.12.']],
+  godt:['Midt i skoven','Nyt førstevalg i Hishult'],tjek:['Kan det bruges om vinteren?','Pris og stand'],
+  visning:'Forespurgt: tirsdag 29. december kl. 13.30. Ikke bekræftet endnu.',maegler:'Fastighetsbyrån (Joel)',url:'https://www.hemnet.se/till-salu/laholms-kommun/hishult'},
  asljunga:{n:3,d:1,name:'Norra Sonnarpsvägen 37',place:'Åsljunga, Örkelljunga kommun',price:'1.295.000 SEK',ll:[56.3125,13.3549],
   imgs:['nsv1','nsv4','nsv5','nsv2','nsv7','nsv3','nsv8'],
   facts:[['Type','Vinterbonet fritidshus'],['Bygget','1950'],['Bolig','86 m²'],['Rum','3 rum, 1–2 soverum'],['Grund','1.444 m²']],
@@ -89,21 +89,21 @@ const H={
   imgs:['s21776669'],
   facts:[['Type','Torp fra 1909'],['Bolig','88 m², 3 rum'],['Grund','2.283 m²'],['Vand','Sø 220 m væk'],['Naboer','9 bygninger inden for 400 m, nærmeste 71 m'],['Pr. måned','ca. 6.500 kr. (skøn)']],
   godt:['I kanten af blandskov','Røde udhuse og garage','Overdækket terrasse ved pooldæk'],tjek:['Kun 3 rum: plads til 7?','Vand, kloak og varme'],
-  maegler:'Fastighetsbyrån Höör',url:'https://www.hemnet.se/bostad/villa-3rum-norra-rorum-svenstorp-hoors-kommun-svenstorp-305-21776669'},
+  visning:'Bekræftet: onsdag 30. december kl. 11.00.',maegler:'Fastighetsbyrån Höör',url:'https://www.hemnet.se/bostad/villa-3rum-norra-rorum-svenstorp-hoors-kommun-svenstorp-305-21776669'},
  killerod:{n:5,d:2,name:'Killeröd 9321',place:'Östraby, Hörby kommun',price:'1.250.000 SEK',ll:[55.7844,13.7594],
   imgs:['s22059344'],
   facts:[['Type','Træhus'],['Bolig','62 m², 3 rum'],['Grund','2.141 m²'],['Vand','Bæk 900 m væk'],['Naboer','14 bygninger inden for 400 m, nærmeste 80 m'],['Pr. måned','ca. 6.600 kr. (skøn)']],
   godt:['Skov lige bag huset','Flere terrasser','Billig'],tjek:['Lille: plads til 7?','Vand, kloak og varme'],
-  visning:'Mægleren er bortrejst, men sælgeren vil selv vise huset. Tiden den 30. december er ikke bekræftet endnu.',maegler:'Listed',url:'https://www.hemnet.se/bostad/villa-3rum-ostraby-horby-kommun-killerod-9321-22059344'},
- lillehem:{n:6,d:2,name:'Trusserödsvägen 59',place:'Lillehem, Kristianstads kommun',price:'1.850.000 SEK',ll:[55.7834,14.0778],
-  imgs:['s22051505'],
-  facts:[['Type','Fritidshus, endnu ikke til salg'],['Bolig','70 + 15 m², 3 rum'],['Vand','Hörrödsån 30 m væk'],['Naboer','11 bygninger inden for 400 m, nærmeste 93 m'],['Pr. måned','ca. 6.900 kr. (skøn)']],
-  godt:['Rødt træhus i skov','Å lige ved huset','Kan ses, før det kommer til salg'],tjek:['Er det vinterbonet?','Vand og kloak'],
-  maegler:'kommer til salg',url:'https://www.hemnet.se/bostad/fritidsboende-3rum-lillehem-kristianstads-kommun-trusserodsvagen-59-22051505'}
+  visning:'Bekræftet: onsdag 30. december kl. 12.45. Sælgeren Anette viser selv huset.',maegler:'Listed',url:'https://www.hemnet.se/bostad/villa-3rum-ostraby-horby-kommun-killerod-9321-22059344'},
+ fasalt:{n:6,d:2,name:'Regnbågsvägen 17',place:'Fasalt, Örkelljunga kommun',price:'se annoncen',ll:[56.3384,13.2371],
+  imgs:[],
+  facts:[['Type','Fritidshus'],['Status','Annoncen er fjernet fra Hemnet 24.9.'],['Til Airbnb’en','ca. 15 min']],
+  godt:['Tæt på Airbnb’en','Annas ønske'],tjek:['Er huset stadig til salg?','Vand, kloak og varme'],
+  visning:'Forespurgt: onsdag 30. december ca. 14.30. Ikke bekræftet. Fra Killeröd er der næsten to timers kørsel, så det bliver nærmere kl. 15.20.',maegler:'Länsfast (Linnea)',url:'https://www.hemnet.se/till-salu/orkelljunga-kommun'}
 };
 const PLAN=[
- {d:1,title:'Tirsdag 29. december',color:'var(--d1)',steps:[['9.15','Søborg','Afgang'],['drive',0],['11.45','yllevad'],['drive',1],['13.30','hishult'],['drive',2],['15.00','asljunga'],['drive',3],['16.00','Örkelljunga','Overnatning']]},
- {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.30','Örkelljunga','Afgang'],['drive',0],['10.30','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['drive',2],['14.15','lillehem'],['','Airbnb til nytår','ikke booket endnu']]}
+ {d:1,title:'Tirsdag 29. december',color:'var(--d1)',steps:[['9.15','Søborg','Afgang'],['drive',0],['11.45','yllevad'],['drive',1],['13.30','hishult'],['drive',2],['15.00','asljunga'],['drive',3],['16.00','Airbnb-loftet ved Örkelljunga','Booket 29.12.–1.1.']]},
+ {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.45','Airbnb-loftet','Afgang'],['drive',0],['11.00','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['drive',2],['15.20','fasalt','ca.'],['drive',3],['16.00','Airbnb-loftet','Nytår']]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=d=>d===1?'#2b5873':'#a3322a';
@@ -136,7 +136,7 @@ function open(id){
  const go=k=>{i=(k+h.imgs.length)%h.imgs.length;big.src=`img/${h.imgs[i]}.jpg`;big.alt=`${h.name}, billede ${i+1}`;if(cnt)cnt.textContent=`${i+1} / ${h.imgs.length}`};
  M.querySelector('.x').onclick=()=>dlg.close();
  if(h.imgs.length>1){M.querySelector('.p').onclick=()=>go(i-1);M.querySelector('.n').onclick=()=>go(i+1)}
- go(0);dlg.showModal();
+ if(h.imgs.length)go(0);else M.querySelector('.gal').remove();dlg.showModal();
  dlg.onkeydown=e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)};
 }
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
