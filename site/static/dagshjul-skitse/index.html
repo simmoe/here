@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="grid">
  <section>
   <h2>A · Dag: aftaler som tråde</h2>
-  <p class="what">24 timer rundt med midnat øverst. Hver time, der er gået, får en tråd, og hver halve time en kortere tråd uden tal; kommende står svagt. Den tynde orange ring fyldes op i takt med døgnet og bliver svagere bagud. Aftaler ligger på samme ring i samme tynde streg med en rund prik i start og slut, farvet efter livsområde: blå skole, grøn musik, rosa familie. Passerede aftaler står svagt, den aktuelle har lidt større prikker.</p>
+  <p class="what">24 timer rundt med midnat øverst. Som på timeuret får kun den tid, der er gået, tråde: hver time en tråd, hver halve time en kortere uden tal, den aktuelle time i orange. Den tynde orange ring fyldes op i takt med døgnet og bliver svagere bagud. Aftaler ligger på samme ring i samme tynde streg med en rund prik i start og slut, farvet efter livsområde: blå skole, grøn musik, rosa familie. Fra startprikken går en tynd streg med et knæk ud til tidspunkt og titel, skiftevis i to lag. Passerede aftaler står svagt, den aktuelle har lidt større prikker.</p>
   <svg id="a" viewBox="-450 -310 900 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
  </section>
  <section>
@@ -66,19 +66,22 @@ function draw(){
  const now=new Date(),H=now.getHours()+now.getMinutes()/60,M=now.getMinutes();
  // ---- A ----
  const A=document.getElementById('a');A.innerHTML='';const R=232;
- for(let i=0;i<24;i++){const f=i/24,past=i<=Math.floor(H);
-  el(A,'path',{d:thread(f,R-14),fill:'none',stroke:past?'var(--hair)':'var(--faint)','stroke-width':.8});
-  const[x,y]=pol(R,f);el(A,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(i===Math.floor(H)?' now':'')},pad(i));
-  // Half-hour thread: shorter, fainter, no number.
-  {const g=(i+.5)/24,[hx,hy]=pol(R-14,g),[sx,sy]=pol(150,g);el(A,'path',{d:`M${sx.toFixed(1)} ${sy.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`,fill:'none',stroke:(i+.5)<=H?'var(--hair)':'var(--faint)','stroke-width':.6});}}
+ // Threads like the hour view: only up to now, the current hour in orange.
+ for(let i=0;i<24;i++){const f=i/24,cur=i===Math.floor(H);
+  if(i<=H)el(A,'path',{d:thread(f,R-14),fill:'none',stroke:cur?'var(--acc)':'var(--hair)','stroke-width':cur?1.6:.7});
+  if(i+.5<=H){const g=(i+.5)/24,[hx,hy]=pol(R-14,g),[sx,sy]=pol(150,g);el(A,'path',{d:`M${sx.toFixed(1)} ${sy.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`,fill:'none',stroke:'var(--hair)','stroke-width':.5});}
+  const[x,y]=pol(R,f);el(A,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(cur?' now':'')},pad(i));}
  el(A,'circle',{r:R+13,fill:'none',stroke:'var(--faint)','stroke-width':1.2});progress(A,H/24,R+13);
- EV.forEach(([s,e,t,k])=>{const a=h(s),b=h(e),on=H>=a&&H<b,f=a/24;
+ // Appointments: arc on the ring with end dots; a leader from the start dot goes out radially to one of two
+ // symmetric layers, bends, and ends at «time title». No threads inside the wheel.
+ const LAG=[R+30,R+52];
+ EV.forEach(([s,e,t,k],idx)=>{const a=h(s),b=h(e),on=H>=a&&H<b,f=a/24;
   const done=H>=b,c=AREA[k],op=on?1:done?.4:.85;
-  el(A,'path',{d:thread(f,R-14),fill:'none',stroke:c,'stroke-width':on?1.8:1,opacity:op});
   el(A,'path',{d:arc(R+13,a/24,b/24),fill:'none',stroke:c,'stroke-width':1.8,opacity:op});
   [a,b].forEach(v=>{const[px,py]=pol(R+13,v/24);el(A,'circle',{cx:px,cy:py,r:on?4:3.2,fill:c,opacity:op});});
-  const[x,y]=pol(R+28,(a+b)/48),right=x>=0;
-  el(A,'text',{x,y,'text-anchor':Math.abs(x)<30?'middle':right?'start':'end','dominant-baseline':'middle',class:'evt'+(on?' now':''),opacity:H>=b&&!on?.45:1},`${s} ${t}`);});
+  const[sx,sy]=pol(R+19,f),[kx,ky]=pol(LAG[idx%2],f),right=kx>=0,ex=kx+(right?14:-14);
+  el(A,'path',{d:`M${sx.toFixed(1)} ${sy.toFixed(1)} L${kx.toFixed(1)} ${ky.toFixed(1)} L${ex.toFixed(1)} ${ky.toFixed(1)}`,fill:'none',stroke:c,'stroke-width':.9,opacity:op});
+  el(A,'text',{x:ex+(right?4:-4),y:ky,'text-anchor':right?'start':'end','dominant-baseline':'middle',class:'evt'+(on?' now':''),opacity:done&&!on?.45:1},`${s} ${t}`);});
  el(A,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
  el(A,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},new Intl.DateTimeFormat('da-DK',{weekday:'short',day:'numeric',month:'short'}).format(now));
  // ---- B ----
