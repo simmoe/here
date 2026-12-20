@@ -40,12 +40,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
  <section>
   <h2>A · Dag: aftaler som tråde</h2>
   <p class="what">24 timer rundt med midnat øverst. Hver time, der er gået, får en tråd; kommende timer står svagt. Aftaler er tykkere tråde ud til deres klokkeslæt, den igangværende i orange.</p>
-  <svg id="a" viewBox="-400 -310 800 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
+  <svg id="a" viewBox="-450 -310 900 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
  </section>
  <section>
   <h2>B · Time: minutterne vokser frem</h2>
   <p class="what">Timen rundt med minut 00 øverst. Et nyt tal og en ny tråd kommer til hvert minut, det seneste i orange. Et modul i timen står som en bue i kanten.</p>
-  <svg id="b" viewBox="-400 -310 800 620" role="img" aria-label="Skitse B: timen hvor minutterne vokser frem"></svg>
+  <svg id="b" viewBox="-450 -310 900 620" role="img" aria-label="Skitse B: timen hvor minutterne vokser frem"></svg>
  </section>
 </div>
 <footer><button id="inv">Inverter farver</button><span>Wireframe · ikke data</span></footer>
@@ -54,7 +54,7 @@ const NS='http://www.w3.org/2000/svg';
 const el=(p,n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e};
 const pol=(r,f)=>{const a=f*2*Math.PI-Math.PI/2;return[r*Math.cos(a),r*Math.sin(a)]};
 // A thread: from the centre to the rim, bent like a swirl (control point turned back from the target).
-const thread=(f,r,bend=.11)=>{const[x,y]=pol(r,f),[cx,cy]=pol(r*.55,f-bend);return`M0 0 Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
+const thread=(f,r,bend=.11)=>{const[x,y]=pol(r,f),[sx,sy]=pol(84,f-bend*2.2),[cx,cy]=pol(r*.62,f-bend);return`M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
 const pad=n=>String(n).padStart(2,'0');
 // Sample day (wireframe only).
 const EV=[['08:15','09:45','1seo Informatik'],['10:00','11:30','Teknikfag 2a'],['12:30','13:00','Frokost med Gunilla'],['14:00','15:30','SOP-vejledning'],['16:30','21:00','Fællesbandet øver'],['22:00','22:30','Ring til Anna']];
