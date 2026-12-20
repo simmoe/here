@@ -10,8 +10,8 @@
 :root{--ink:#17302a;--mute:#5d6b66;--paper:#f6f4ee;--line:#d9ddd5;--d1:#2b5873;--d2:#a3322a;--d3:#4f7a3a;--falu:#8e2a22}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:100%}
-aside{overflow:auto;padding:22px 20px;border-right:1px solid var(--line)}
+.wrap{display:grid;grid-template-columns:minmax(300px,380px) 1fr;grid-template-rows:minmax(0,1fr) auto;height:100%}
+aside{overflow:auto;padding:22px 20px;border-right:1px solid var(--line);grid-column:1;grid-row:1;min-height:0}
 h1{font:600 26px/1.15 Georgia,serif;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 18px}
 .day{margin:0 0 18px}
@@ -31,7 +31,7 @@ button.house small{color:var(--mute)}
 .pin.wait{opacity:.75;outline:2px dashed;outline-offset:2px}
 .vis{display:block;color:#a0522d;font-size:13px;margin:4px 0 8px}
 .note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
-#map{height:100%}
+#map{height:100%;grid-column:2;grid-row:1/3}
 .pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font:700 13px system-ui;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tip{font:600 13px system-ui}
 dialog{border:0;border-radius:14px;padding:0;width:min(920px,94vw);max-height:92vh;color:var(--ink);background:var(--paper);box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -55,7 +55,23 @@ th{font-weight:600;width:42%;color:var(--mute)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute)}
 .btn{background:var(--ink);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;white-space:nowrap}
 .x{position:absolute;top:10px;right:10px;border:0;background:rgba(255,255,255,.9);width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;z-index:2}
-@media (max-width:760px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 55vh;height:auto}aside{border-right:0}#map{height:55vh}.m{grid-template-columns:1fr}.gal{min-height:220px;max-height:40vh}.gal img{max-height:40vh}}
+.samtale{grid-column:1;grid-row:2;border-top:1px solid var(--line);border-right:1px solid var(--line);padding:12px 20px 14px;background:var(--paper)}
+.samtale h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.s-sub{color:var(--mute);font-size:13px;margin:0 0 6px}
+.s-traad{list-style:none;margin:0 0 8px;padding:0;max-height:30vh;overflow:auto}
+.s-b{padding:5px 0;border-bottom:1px solid var(--line)}
+.s-b p{margin:0}.s-meta{font-size:12px;color:var(--mute)}.s-meta b{color:var(--ink)}
+.s-tekst{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.s-kim{border-left:3px solid var(--falu);padding-left:8px}.s-kim .s-meta b{color:var(--falu)}
+.s-tom,.s-status{color:var(--mute);font-size:13px;margin:4px 0}
+.s-form[hidden]{display:none}
+.s-form{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:end}
+.s-hvem{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.s-hvem button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:1px 10px;cursor:pointer}
+.s-hvem button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.s-form textarea{font:inherit;font-size:14px;width:100%;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink)}
+.s-form .btn{border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:600}.s-form .btn:disabled{opacity:.45;cursor:default}
+@media (max-width:760px){.wrap{grid-template-columns:1fr;grid-template-rows:auto 55vh auto;height:auto}aside,#map,.samtale{grid-column:1;grid-row:auto}aside{border-right:0}.samtale{border-right:0}.s-traad{max-height:none}#map{height:55vh}.m{grid-template-columns:1fr}.gal{min-height:220px;max-height:40vh}.gal img{max-height:40vh}}
 </style>
 </head>
 <body>
@@ -68,6 +84,7 @@ th{font-weight:600;width:42%;color:var(--mute)}
  <p class="note">Tiderne er et forslag. Hver visning er sat til 45 minutter, og køretiderne er beregnet uden trafik. Tiderne, mæglerne har bekræftet, står ved husene.</p>
 </aside>
 <div id="map" role="region" aria-label="Kort over ruten"></div>
+<section class="samtale" data-slug="husjagt-ae7k" aria-label="Samtale"></section>
 </div>
 <dialog id="dlg"><div class="m" id="m"></div></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -155,5 +172,6 @@ function open(id){
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.querySelectorAll('button.house').forEach(b=>b.onclick=()=>open(b.dataset.id));
 </script>
+<script type="module" src="/rute/samtale.js?v=1"></script>
 </body>
 </html>
