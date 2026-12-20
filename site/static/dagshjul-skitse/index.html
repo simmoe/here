@@ -84,7 +84,7 @@ function draw(){
  {const[x,y]=pol(R+34,(MOD[0]+MOD[1])/120);el(B,'text',{x,y,'text-anchor':x>=0?'start':'end','dominant-baseline':'middle',class:'evt'},`${MOD[2]} · ${pad(now.getHours())}.${pad(MOD[0])}–${pad(MOD[1])}`);}
  hand(B,(M+now.getSeconds()/60)/60,R);
  el(B,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
- el(B,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},`${60-M} min tilbage af timen`);
+ el(B,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},`${60-M} min tilbage`);
 }
 // The hand: one clear orange line from the clock text out past the rim, with a dot on the duration ring.
 function hand(S,f,R){const[a,b]=pol(96,f),[c,d]=pol(R+30,f),[e,g]=pol(R+18,f);el(S,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'var(--acc)','stroke-width':2.6,'stroke-linecap':'round'});el(S,'circle',{cx:e,cy:g,r:5.5,fill:'var(--acc)'});}
