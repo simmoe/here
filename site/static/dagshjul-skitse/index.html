@@ -20,6 +20,7 @@ section h2{align-self:flex-start;margin:0;font:600 12px/1 ui-monospace,"SF Mono"
 section .what{align-self:flex-start;margin:6px 0 0;color:var(--mute);font-size:13.5px;max-width:52ch}
 svg{width:100%;max-width:640px;height:auto;display:block;margin-top:6px}
 .lab{font:13px ui-monospace,"SF Mono",Menlo,monospace;fill:var(--mute)}
+.lab.half{font-size:9.5px;opacity:.6}
 .lab.now{fill:var(--acc);font-weight:700}
 .lab.ev{fill:var(--ink)}
 .big{font:600 64px/1 "Helvetica Neue",system-ui,sans-serif;fill:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -39,7 +40,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="grid">
  <section>
   <h2>A · Dag: aftaler som tråde</h2>
-  <p class="what">24 timer rundt med midnat øverst. Som på timeuret får kun den tid, der er gået, tråde: hver time en tråd, hver halve time en kortere uden tal, den aktuelle time i orange. Den tynde orange ring fyldes op i takt med døgnet og bliver svagere bagud. Aftaler ligger på samme ring i samme tynde streg med en rund prik i start og slut, farvet efter livsområde: blå skole, grøn musik, rosa familie. Fra startprikken går en tynd streg med et knæk ud til tidspunkt og titel, skiftevis i to lag. Passerede aftaler står svagt, den aktuelle har lidt større prikker.</p>
+  <p class="what">24 timer rundt med midnat øverst. Som på timeuret får kun den tid, der er gået, tråde: hver time og hver halve time en tråd, og ved hver halve time står et lille 30. Den aktuelle time er orange. Den tynde orange ring fyldes op i takt med døgnet og bliver svagere bagud. Aftaler ligger på samme ring i samme tynde streg med en rund prik i start og slut, farvet efter livsområde: blå skole, grøn musik, rosa familie. Fra startprikken går en tynd streg med et knæk ud til tidspunkt og titel, skiftevis i to lag. Passerede aftaler står svagt, den aktuelle har lidt større prikker.</p>
   <svg id="a" viewBox="-450 -310 900 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
  </section>
  <section>
@@ -69,7 +70,8 @@ function draw(){
  // Threads like the hour view: only up to now, the current hour in orange.
  for(let i=0;i<24;i++){const f=i/24,cur=i===Math.floor(H);
   if(i<=H)el(A,'path',{d:thread(f,R-14),fill:'none',stroke:cur?'var(--acc)':'var(--hair)','stroke-width':cur?1.6:.7});
-  if(i+.5<=H){const g=(i+.5)/24,[hx,hy]=pol(R-14,g),[sx,sy]=pol(150,g);el(A,'path',{d:`M${sx.toFixed(1)} ${sy.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)}`,fill:'none',stroke:'var(--hair)','stroke-width':.5});}
+  {const g=(i+.5)/24;if(i+.5<=H)el(A,'path',{d:thread(g,R-14),fill:'none',stroke:'var(--hair)','stroke-width':.7});
+   const[qx,qy]=pol(R,g);el(A,'text',{x:qx,y:qy,'text-anchor':'middle','dominant-baseline':'middle',class:'lab half'},'30');}
   const[x,y]=pol(R,f);el(A,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(cur?' now':'')},pad(i));}
  el(A,'circle',{r:R+13,fill:'none',stroke:'var(--faint)','stroke-width':1.2});progress(A,H/24,R+13);
  // Appointments: arc on the ring with end dots; a leader from the start dot goes out radially to one of two
