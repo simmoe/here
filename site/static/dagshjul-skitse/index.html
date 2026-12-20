@@ -81,8 +81,8 @@ function draw(){
  for(let i=0;i<=M;i++){const f=i/60;
   el(B,'path',{d:thread(f,R-14,.09),fill:'none',stroke:i===M?'var(--acc)':'var(--hair)','stroke-width':i===M?1.6:.7});
   const[x,y]=pol(R,f);el(B,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(i===M?' now':'')},pad(i));}
- el(B,'circle',{r:R+13,fill:'none',stroke:'var(--faint)','stroke-width':1.2});progress(B,(M+now.getSeconds()/60)/60,R+13);
- el(B,'path',{d:arc(R+13,MOD[0]/60,MOD[1]/60),fill:'none',stroke:'var(--ink)','stroke-width':4,'stroke-linecap':'round',opacity:.35});
+ el(B,'circle',{r:R+13,fill:'none',stroke:'var(--faint)','stroke-width':1.2});
+ el(B,'path',{d:arc(R+13,MOD[0]/60,MOD[1]/60),fill:'none',stroke:'var(--ink)','stroke-width':4,'stroke-linecap':'round',opacity:.18});progress(B,(M+now.getSeconds()/60)/60,R+13);
  {const[x,y]=pol(R+28,(MOD[0]+MOD[1])/120);el(B,'text',{x,y,'text-anchor':x>=0?'start':'end','dominant-baseline':'middle',class:'evt'},`${MOD[2]} · ${pad(now.getHours())}.${pad(MOD[0])}–${pad(MOD[1])}`);}
  el(B,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
  el(B,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},`${60-M} min tilbage`);
