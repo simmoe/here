@@ -25,6 +25,10 @@ button.house:hover,button.house:focus-visible{background:#e8ebe4}
 button.house b{display:block}
 button.house small{color:var(--mute)}
 .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:700 12px system-ui;margin-right:6px;vertical-align:1px}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin:3px 0 2px}
+.badge.ok{background:#e3efe0;color:#2f6b2a}.badge.no{background:#f6ead8;color:#8a5a14}
+.step.wait .t{font-style:italic}.t small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.pin.wait{opacity:.75;outline:2px dashed;outline-offset:2px}
 .vis{display:block;color:#a0522d;font-size:13px;margin:4px 0 8px}
 .note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 #map{height:100%}
@@ -75,7 +79,7 @@ const H={
   facts:[['Type','Fritidshus i et plan + gæstehus'],['Bygget','2006'],['Bolig','98 m², 3 rum, 2 soveværelser'],['Gæstehus','Opholdsrum, soveværelse, bad og sauna'],['Grund','2.621 m² (to matrikler, den ene ubebygget)'],['Varme','El og brændeovn'],['Vand og afløb','Egen brønd og eget afløb']],
   godt:['Nær Hornasjö med badeplads og bådplads','Gæstehus med sauna','Ekstra grund til senere'],
   tjek:['Ingen visning booket: vi har spurgt om en privat visning','Egen brønd og afløb','Placeringen er i kanten af det område, vi ellers ser på'],
-  visning:'Forespurgt hos mægleren Christer: torsdag 31.12. ca. kl. 11 eller onsdag 30.12. ca. kl. 15.30 efter Killeröd (Annas forslag).',maegler:'Christer Stjernfeldt, christer@sfbab.se',url:'https://smalands.sfbab.se/fastighet/obj5pnvwh734lg887hdva/'},
+  visning:'Venter på svar fra mægleren Christer: torsdag 31.12. ca. kl. 11 eller onsdag 30.12. ca. kl. 15.30 efter Killeröd (Annas forslag).',maegler:'Christer Stjernfeldt, christer@sfbab.se',url:'https://smalands.sfbab.se/fastighet/obj5pnvwh734lg887hdva/'},
  yllevad:{n:1,d:1,name:'Yllevad 17',place:'Våxtorp, Laholms kommun',price:'1.195.000 SEK',ll:[56.4069,13.0790],
   imgs:['yll1','yll2','yll3','yll4','yll5','yll6','yll7'],
   facts:[['Type','Villa i et plan med kælder'],['Bygget','1974'],['Bolig','101 m² + 134 m² kælder'],['Rum','5 rum, 3–4 soverum'],['Grund','2.069 m²'],['Til Vallåsen','ca. 10 min']],
@@ -109,8 +113,8 @@ const H={
 };
 const PLAN=[
  {d:1,title:'Tirsdag 29. december',color:'var(--d1)',steps:[['9.15','Vangede','Afgang · færgen Helsingør–Helsingborg eller broen'],['drive',0],['11.45','yllevad'],['drive',1],['13.30','hishult'],['drive',2],['15.00','asljunga'],['drive',3],['16.00','fagerhult','forespurgt'],['drive',4],['17.00','Airbnb-loftet ved Örkelljunga','Booket 29.12.–1.1.']]},
- {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.45','Airbnb-loftet','Afgang'],['drive',0],['11.00','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['drive',2],['16.00','Airbnb-loftet','']]},
- {d:3,title:'Torsdag 31. december',color:'var(--d3)',steps:[['10.15','Airbnb-loftet','Afgang'],['drive',0],['11.00','hamneda','forespurgt'],['drive',1],['12.30','Airbnb-loftet','Nytårsaften']]}
+ {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.45','Airbnb-loftet','Afgang'],['drive',0],['11.00','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['<small>Måske</small>15.30','hamneda','eller torsdag kl. 11 · ca. 2 t fra Killeröd'],['drive',2],['16.00','Airbnb-loftet','eller ca. 17 efter Hamneda']]},
+ {d:3,title:'Torsdag 31. december',color:'var(--d3)',steps:[['10.15','Airbnb-loftet','Afgang'],['drive',0],['<small>Måske</small>11.00','hamneda','eller onsdag ca. kl. 15.30'],['drive',1],['12.30','Airbnb-loftet','Nytårsaften']]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=d=>d===1?'#2b5873':d===2?'#a3322a':'#4f7a3a';
@@ -119,14 +123,15 @@ document.getElementById('plan').innerHTML=PLAN.map(p=>`<section class="day"><h2>
  if(s[0]==='drive'){const l=legs(p.d)[s[1]];return `<div class="drive">${l[0]>=60?Math.floor(l[0]/60)+' t '+(l[0]%60)+' min':l[0]+' min'} · ${l[1]} km</div>`}
  const h=H[s[1]];
  if(!h)return `<div class="step"><span class="t">${s[0]}</span><span><b>${esc(s[1])}</b> <small style="color:var(--mute)">${esc(s[2]||'')}</small></span></div>`;
- return `<div class="step"><span class="t">${s[0]}</span><button class="house" data-id="${s[1]}"><b><span class="num" style="background:${col(h.d)}">${h.n}</span>${esc(h.name)}</b><small>${esc(h.place)} · ${esc(h.price)}${s[2]?' · '+esc(s[2]):''}</small>${h.visning?`<small class="vis">${esc(h.visning)}</small>`:''}</button></div>`;
+ const ok=/^Bekræftet/.test(h.visning||'');
+ return `<div class="step${ok?'':' wait'}"><span class="t">${s[0]}</span><button class="house" data-id="${s[1]}"><b><span class="num" style="background:${col(h.d)}">${h.n}</span>${esc(h.name)}</b><span class="badge ${ok?'ok':'no'}">${ok?'✓ Bekræftet':'Venter på svar'}</span><small>${esc(h.place)} · ${esc(h.price)}${s[2]?' · '+esc(s[2]):''}</small>${h.visning?`<small class="vis">${esc(h.visning)}</small>`:''}</button></div>`;
 }).join('')}</section>`).join('');
 const map=L.map('map',{scrollWheelZoom:true});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(map);
 const all=[];
 [1,2,3].forEach(d=>{const g=R['d'+d].geom.map(p=>[p[1],p[0]]);all.push(...g);L.polyline(g,{color:col(d),weight:5,opacity:.85}).addTo(map)});
 Object.entries(H).forEach(([id,h])=>{
- const m=L.marker(h.ll,{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${col(h.d)}">${h.n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
+ const m=L.marker(h.ll,{icon:L.divIcon({className:'',html:`<div class="pin${/^Bekræftet/.test(h.visning||'')?'':' wait'}" style="background:${col(h.d)};outline-color:${col(h.d)}">${h.n}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(map);
  m.bindTooltip(`<span class="tip">${esc(h.name)} · ${esc(h.price)}</span>`,{direction:'top',offset:[0,-12]});
  m.on('click',()=>open(id));
 });
