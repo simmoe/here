@@ -19,7 +19,7 @@ section{background:color-mix(in srgb,var(--bg) 92%,var(--ink));border-radius:14p
 section h2{align-self:flex-start;margin:0;font:600 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
 section .what{align-self:flex-start;margin:6px 0 0;color:var(--mute);font-size:13.5px;max-width:52ch}
 svg{width:100%;max-width:640px;height:auto;display:block;margin-top:6px}
-.lab{font:11px ui-monospace,"SF Mono",Menlo,monospace;fill:var(--mute)}
+.lab{font:13px ui-monospace,"SF Mono",Menlo,monospace;fill:var(--mute)}
 .lab.now{fill:var(--acc);font-weight:700}
 .lab.ev{fill:var(--ink)}
 .big{font:600 64px/1 "Helvetica Neue",system-ui,sans-serif;fill:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -39,12 +39,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="grid">
  <section>
   <h2>A · Dag: aftaler som tråde</h2>
-  <p class="what">24 timer rundt med midnat øverst. Hver time, der er gået, får en tråd; kommende timer står svagt. Aftaler er tykkere tråde ud til deres klokkeslæt, den igangværende i orange.</p>
+  <p class="what">24 timer rundt med midnat øverst. Hver time, der er gået, får en tråd; kommende timer står svagt. Aftaler er tykkere tråde ud til deres starttid, og buen i kanten er deres varighed. Den orange viser er klokken lige nu.</p>
   <svg id="a" viewBox="-450 -310 900 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
  </section>
  <section>
   <h2>B · Time: minutterne vokser frem</h2>
-  <p class="what">Timen rundt med minut 00 øverst. Et nyt tal og en ny tråd kommer til hvert minut, det seneste i orange. Et modul i timen står som en bue i kanten.</p>
+  <p class="what">Timen rundt med minut 00 øverst. Et nyt tal og en ny tråd kommer til hvert minut, det seneste i orange. Et modul i timen står som en bue i kanten, og den orange viser er klokken lige nu.</p>
   <svg id="b" viewBox="-450 -310 900 620" role="img" aria-label="Skitse B: timen hvor minutterne vokser frem"></svg>
  </section>
 </div>
@@ -72,9 +72,9 @@ function draw(){
   el(A,'path',{d:arc(R+18,a/24,b/24),fill:'none',stroke:on?'var(--acc)':'var(--ink)','stroke-width':3,'stroke-linecap':'round',opacity:H>b&&!on?.35:.8});
   const[x,y]=pol(R+34,(a+b)/48),right=x>=0;
   el(A,'text',{x,y,'text-anchor':Math.abs(x)<30?'middle':right?'start':'end','dominant-baseline':'middle',class:'evt'+(on?' now':''),opacity:H>b&&!on?.5:1},`${s} ${t}`);});
+ hand(A,H/24,R);
  el(A,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
- el(A,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},new Intl.DateTimeFormat('da-DK',{weekday:'long',day:'numeric',month:'long'}).format(now));
- const nx=EV.find(([s])=>h(s)>H);if(nx)el(A,'text',{x:0,y:-58,'text-anchor':'middle',class:'sub'},`Næste ${nx[0]} · ${nx[2]}`);
+ el(A,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},new Intl.DateTimeFormat('da-DK',{weekday:'short',day:'numeric',month:'short'}).format(now));
  // ---- B ----
  const B=document.getElementById('b');B.innerHTML='';
  for(let i=0;i<=M;i++){const f=i/60;
@@ -82,9 +82,12 @@ function draw(){
   const[x,y]=pol(R,f);el(B,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(i===M?' now':'')},pad(i));}
  el(B,'path',{d:arc(R+18,MOD[0]/60,MOD[1]/60),fill:'none',stroke:'var(--ink)','stroke-width':3,'stroke-linecap':'round',opacity:.8});
  {const[x,y]=pol(R+34,(MOD[0]+MOD[1])/120);el(B,'text',{x,y,'text-anchor':x>=0?'start':'end','dominant-baseline':'middle',class:'evt'},`${MOD[2]} · ${pad(now.getHours())}.${pad(MOD[0])}–${pad(MOD[1])}`);}
+ hand(B,(M+now.getSeconds()/60)/60,R);
  el(B,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
  el(B,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},`${60-M} min tilbage af timen`);
 }
+// The hand: one clear orange line from the clock text out past the rim, with a dot on the duration ring.
+function hand(S,f,R){const[a,b]=pol(96,f),[c,d]=pol(R+30,f),[e,g]=pol(R+18,f);el(S,'line',{x1:a,y1:b,x2:c,y2:d,stroke:'var(--acc)','stroke-width':2.6,'stroke-linecap':'round'});el(S,'circle',{cx:e,cy:g,r:5.5,fill:'var(--acc)'});}
 function arc(r,f0,f1){const[x0,y0]=pol(r,f0),[x1,y1]=pol(r,f1),big=(f1-f0)>.5?1:0;return`M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
 draw();setInterval(draw,15000);
 document.getElementById('inv').onclick=()=>document.body.classList.toggle('inv');
