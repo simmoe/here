@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dagshjulet – skitse A og B</title>
+<style>
+:root{--bg:#fdf8f5;--ink:#1d1a18;--mute:#8b8580;--hair:rgba(29,26,24,.28);--faint:rgba(29,26,24,.09);--acc:#e0702f}
+body.inv{--bg:#141210;--ink:#f3ede8;--mute:#8d8781;--hair:rgba(243,237,232,.3);--faint:rgba(243,237,232,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Helvetica Neue",sans-serif;transition:background .4s,color .4s}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:22px 28px 0;gap:16px;flex-wrap:wrap}
+h1{font-size:20px;font-weight:600;margin:0}
+header p{margin:0;color:var(--mute);max-width:60ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:18px 28px 28px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+section{background:color-mix(in srgb,var(--bg) 92%,var(--ink));border-radius:14px;padding:18px 18px 14px;display:flex;flex-direction:column;align-items:center}
+section h2{align-self:flex-start;margin:0;font:600 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+section .what{align-self:flex-start;margin:6px 0 0;color:var(--mute);font-size:13.5px;max-width:52ch}
+svg{width:100%;max-width:640px;height:auto;display:block;margin-top:6px}
+.lab{font:11px ui-monospace,"SF Mono",Menlo,monospace;fill:var(--mute)}
+.lab.now{fill:var(--acc);font-weight:700}
+.lab.ev{fill:var(--ink)}
+.big{font:600 64px/1 "Helvetica Neue",system-ui,sans-serif;fill:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sub{font:12px ui-monospace,"SF Mono",Menlo,monospace;fill:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.evt{font:12.5px system-ui,sans-serif;fill:var(--ink)}
+.evt.now{fill:var(--acc);font-weight:600}
+footer{display:flex;justify-content:space-between;padding:0 28px 22px;color:var(--mute);font:12px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.05em;text-transform:uppercase}
+button{all:unset;cursor:pointer;color:var(--ink)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+ <h1>Dagshjulet, skitse A og B</h1>
+ <p>Inspireret af uret på quynh.moe: stor tid i midten, små mono-tal i kanten, hårfine buede tråde fra midten og kun én accentfarve. Aftalerne er eksempler.</p>
+</header>
+<div class="grid">
+ <section>
+  <h2>A · Dag: aftaler som tråde</h2>
+  <p class="what">24 timer rundt med midnat øverst. Hver time, der er gået, får en tråd; kommende timer står svagt. Aftaler er tykkere tråde ud til deres klokkeslæt, den igangværende i orange.</p>
+  <svg id="a" viewBox="-400 -310 800 620" role="img" aria-label="Skitse A: dagshjulet med aftaler som tråde"></svg>
+ </section>
+ <section>
+  <h2>B · Time: minutterne vokser frem</h2>
+  <p class="what">Timen rundt med minut 00 øverst. Et nyt tal og en ny tråd kommer til hvert minut, det seneste i orange. Et modul i timen står som en bue i kanten.</p>
+  <svg id="b" viewBox="-400 -310 800 620" role="img" aria-label="Skitse B: timen hvor minutterne vokser frem"></svg>
+ </section>
+</div>
+<footer><button id="inv">Inverter farver</button><span>Wireframe · ikke data</span></footer>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const el=(p,n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p.appendChild(e);return e};
+const pol=(r,f)=>{const a=f*2*Math.PI-Math.PI/2;return[r*Math.cos(a),r*Math.sin(a)]};
+// A thread: from the centre to the rim, bent like a swirl (control point turned back from the target).
+const thread=(f,r,bend=.11)=>{const[x,y]=pol(r,f),[cx,cy]=pol(r*.55,f-bend);return`M0 0 Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`};
+const pad=n=>String(n).padStart(2,'0');
+// Sample day (wireframe only).
+const EV=[['08:15','09:45','1seo Informatik'],['10:00','11:30','Teknikfag 2a'],['12:30','13:00','Frokost med Gunilla'],['14:00','15:30','SOP-vejledning'],['16:30','21:00','Fællesbandet øver'],['22:00','22:30','Ring til Anna']];
+const h=s=>{const[a,b]=s.split(':');return+a+b/60};
+const MOD=[10,55,'Modul 3']; // sample module inside the hour (minutes)
+function draw(){
+ const now=new Date(),H=now.getHours()+now.getMinutes()/60,M=now.getMinutes();
+ // ---- A ----
+ const A=document.getElementById('a');A.innerHTML='';const R=232;
+ for(let i=0;i<24;i++){const f=i/24,past=i<=Math.floor(H);
+  el(A,'path',{d:thread(f,R-14),fill:'none',stroke:past?'var(--hair)':'var(--faint)','stroke-width':.8});
+  const[x,y]=pol(R,f);el(A,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(i===Math.floor(H)?' now':'')},pad(i));}
+ EV.forEach(([s,e,t])=>{const a=h(s),b=h(e),on=H>=a&&H<b,f=a/24;
+  el(A,'path',{d:thread(f,R-14,.16),fill:'none',stroke:on?'var(--acc)':'var(--ink)','stroke-width':on?2.2:1.3,opacity:H>b&&!on?.45:1});
+  el(A,'path',{d:arc(R+18,a/24,b/24),fill:'none',stroke:on?'var(--acc)':'var(--ink)','stroke-width':3,'stroke-linecap':'round',opacity:H>b&&!on?.35:.8});
+  const[x,y]=pol(R+34,(a+b)/48),right=x>=0;
+  el(A,'text',{x,y,'text-anchor':Math.abs(x)<30?'middle':right?'start':'end','dominant-baseline':'middle',class:'evt'+(on?' now':''),opacity:H>b&&!on?.5:1},`${s} ${t}`);});
+ el(A,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
+ el(A,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},new Intl.DateTimeFormat('da-DK',{weekday:'long',day:'numeric',month:'long'}).format(now));
+ const nx=EV.find(([s])=>h(s)>H);if(nx)el(A,'text',{x:0,y:-58,'text-anchor':'middle',class:'sub'},`Næste ${nx[0]} · ${nx[2]}`);
+ // ---- B ----
+ const B=document.getElementById('b');B.innerHTML='';
+ for(let i=0;i<=M;i++){const f=i/60;
+  el(B,'path',{d:thread(f,R-14,.09),fill:'none',stroke:i===M?'var(--acc)':'var(--hair)','stroke-width':i===M?1.6:.7});
+  const[x,y]=pol(R,f);el(B,'text',{x,y,'text-anchor':'middle','dominant-baseline':'middle',class:'lab'+(i===M?' now':'')},pad(i));}
+ el(B,'path',{d:arc(R+18,MOD[0]/60,MOD[1]/60),fill:'none',stroke:'var(--ink)','stroke-width':3,'stroke-linecap':'round',opacity:.8});
+ {const[x,y]=pol(R+34,(MOD[0]+MOD[1])/120);el(B,'text',{x,y,'text-anchor':x>=0?'start':'end','dominant-baseline':'middle',class:'evt'},`${MOD[2]} · ${pad(now.getHours())}.${pad(MOD[0])}–${pad(MOD[1])}`);}
+ el(B,'text',{x:0,y:6,'text-anchor':'middle',class:'big'},`${pad(now.getHours())}:${pad(M)}`);
+ el(B,'text',{x:0,y:36,'text-anchor':'middle',class:'sub'},`${60-M} min tilbage af timen`);
+}
+function arc(r,f0,f1){const[x0,y0]=pol(r,f0),[x1,y1]=pol(r,f1),big=(f1-f0)>.5?1:0;return`M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+draw();setInterval(draw,15000);
+document.getElementById('inv').onclick=()=>document.body.classList.toggle('inv');
+</script>
+</body>
+</html>
