@@ -78,7 +78,7 @@ th{font-weight:600;width:42%;color:var(--mute)}
 <div class="wrap">
 <aside>
  <h1>Husjagt i Skåne og Halland</h1>
- <p class="sub">Fem huse tirsdag og onsdag, og måske ét mere lørdag 2. januar. Hjemturen til loftet er ikke tegnet på kortet. Klik på et hus på listen eller kortet for at se det.</p>
+ <p class="sub">Fem huse tirsdag og onsdag. Hjemturen til loftet er ikke tegnet på kortet. Klik på et hus på listen eller kortet for at se det.</p>
  <div id="plan"></div>
  <p class="note"><b>Airbnb: loftet ved Örkelljunga, booket 29.12.–1.1.</b> Begge dage slutter dér, og vi fejrer nytår i Sverige. Bögilt 140 og Trusserödsvägen er droppet.</p>
  <p class="note">Tiderne er et forslag. Hver visning er sat til 45 minutter, og køretiderne er beregnet uden trafik. Tiderne, mæglerne har bekræftet, står ved husene.</p>
@@ -89,7 +89,7 @@ th{font-weight:600;width:42%;color:var(--mute)}
 <dialog id="dlg"><div class="m" id="m"></div></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const R={"d1":{"geom":[[12.4969,55.7338],[12.4513,55.7333],[12.4226,55.6731],[12.429,55.6313],[12.4515,55.6157],[12.6701,55.633],[12.7965,55.5826],[12.9714,55.5466],[13.0601,55.5511],[13.1099,55.5791],[13.0893,55.7236],[12.9728,55.7759],[12.7801,55.9939],[12.7796,56.0849],[12.8972,56.2223],[12.8945,56.2725],[12.9509,56.4244],[13.0722,56.3928],[13.0793,56.4069],[13.1173,56.4245],[13.1167,56.4513],[13.1666,56.4514],[13.3042,56.4956],[13.3214,56.5108],[13.3121,56.5396],[13.3591,56.5997],[13.3675,56.6085],[13.3097,56.533],[13.3161,56.3764],[13.2779,56.3379],[13.2841,56.3271],[13.3168,56.3375],[13.3548,56.3125],[13.3668,56.3081],[13.3282,56.2908],[13.2828,56.2831]],"legs":[[139,181],[40,34],[53,43],[8,7]]},"d2":{"geom":[[13.2828,56.2831],[13.3343,56.2873],[13.3677,56.2566],[13.4523,56.2515],[13.5837,56.2136],[13.5903,56.2042],[13.5679,56.1891],[13.5758,56.1652],[13.5975,56.1594],[13.6041,56.1486],[13.5996,56.0988],[13.583,56.0787],[13.5328,56.0598],[13.5125,56.0441],[13.5198,56.041],[13.5125,56.0441],[13.5036,56.0355],[13.5074,56.0177],[13.5445,56.0032],[13.5752,55.9792],[13.5546,55.9359],[13.583,55.9252],[13.6289,55.8871],[13.6758,55.7906],[13.7461,55.8028],[13.7667,55.7866],[13.7596,55.7841]],"legs":[[54,47],[51,43],[95,81]]},"d3":{"geom":[[13.2828,56.2831],[13.2778,56.2835],[13.2826,56.2939],[13.2826,56.2998],[13.2749,56.3148],[13.2835,56.3283],[13.2829,56.3331],[13.2779,56.3379],[13.2856,56.3455],[13.3068,56.3596],[13.3083,56.3645],[13.3147,56.3697],[13.3161,56.3764],[13.3137,56.383],[13.3173,56.3874],[13.315,56.3953],[13.3107,56.396],[13.3046,56.4045],[13.3045,56.4232],[13.315,56.4263],[13.3471,56.4265],[13.3592,56.4286]],"legs":[[25,21]]}};
+const R={"d1":{"geom":[[12.4969,55.7338],[12.4513,55.7333],[12.4226,55.6731],[12.429,55.6313],[12.4515,55.6157],[12.6701,55.633],[12.7965,55.5826],[12.9714,55.5466],[13.0601,55.5511],[13.1099,55.5791],[13.0893,55.7236],[12.9728,55.7759],[12.7801,55.9939],[12.7796,56.0849],[12.8972,56.2223],[12.8945,56.2725],[12.9509,56.4244],[13.0722,56.3928],[13.0793,56.4069],[13.1173,56.4245],[13.1167,56.4513],[13.1666,56.4514],[13.3042,56.4956],[13.3214,56.5108],[13.3121,56.5396],[13.3591,56.5997],[13.3675,56.6085],[13.3097,56.533],[13.3161,56.3764],[13.2779,56.3379],[13.2841,56.3271],[13.3168,56.3375],[13.3548,56.3125],[13.3668,56.3081],[13.3282,56.2908],[13.2828,56.2831]],"legs":[[139,181],[40,34],[53,43],[8,7]]},"d2":{"geom":[[13.2828,56.2831],[13.3343,56.2873],[13.3677,56.2566],[13.4523,56.2515],[13.5837,56.2136],[13.5903,56.2042],[13.5679,56.1891],[13.5758,56.1652],[13.5975,56.1594],[13.6041,56.1486],[13.5996,56.0988],[13.583,56.0787],[13.5328,56.0598],[13.5125,56.0441],[13.5198,56.041],[13.5125,56.0441],[13.5036,56.0355],[13.5074,56.0177],[13.5445,56.0032],[13.5752,55.9792],[13.5546,55.9359],[13.583,55.9252],[13.6289,55.8871],[13.6758,55.7906],[13.7461,55.8028],[13.7667,55.7866],[13.7596,55.7841]],"legs":[[54,47],[51,43],[95,81]]},"d3":{"geom":[],"legs":[]}};
 const H={
  egernahult:{n:7,d:1,name:'Egernahults stugområde 26',place:'Knäred, Laholms kommun',price:'1.550.000 SEK',ll:[56.5993,13.3564],
   imgs:[],
@@ -102,11 +102,6 @@ const H={
   facts:[['Type','Villa i et plan med kælder'],['Bygget','1974'],['Bolig','101 m² + 134 m² kælder'],['Rum','5 rum, 3–4 soverum'],['Grund','2.069 m²'],['Til Vallåsen','ca. 10 min']],
   godt:['Rødt træhus med udsigt over Hallandsåsen','Stensån 81 m fra huset','Plads til 7'],tjek:['Meget er originalt fra 1970erne','Høj drift'],
   visning:'Bekræftet: tirsdag 29. december kl. 11.45. Egen brønd og eget afløb. Besigtigelsesrapporten er sendt til Anna på mail.',maegler:'LF Fastighetsförmedling Laholm',url:'https://www.lansfast.se/till-salu/villa/halland/laholm/vaxtorp/yllevad-17/obj5q3blnx3cnjl6tdlvn/'},
- hishult:{n:2,d:3,name:'Bögilts stugområde 176',place:'Hishult, Laholms kommun',price:'975.000 SEK',ll:[56.4292,13.3586],
-  imgs:['b176-1','b176-2','b176-3','b176-4','b176-5'],
-  facts:[['Type','Rødt træhus med udhuse i skoven'],['Bolig','55 m²'],['Rum','3 rum'],['Status','Forespurgt 19.12.']],
-  godt:['Midt i skoven','Nyt førstevalg i Hishult'],tjek:['Kan det bruges om vinteren?','Pris og stand'],
-  visning:'Måske lørdag 2. januar: Joel er spurgt 22.12. Tirsdagens tid er gået til Knäred. Siger han ja, finder vi et hotel til natten 1.–2.1.',maegler:'Fastighetsbyrån (Joel)',url:'https://www.hemnet.se/bostad/fritidsboende-3rum-laholms-kommun-bogilts-stugomrade-176-bogilt-1-75-21976165'},
  asljunga:{n:3,d:1,name:'Norra Sonnarpsvägen 37',place:'Åsljunga, Örkelljunga kommun',price:'1.295.000 SEK',ll:[56.3125,13.3549],
   imgs:['nsv1','nsv4','nsv5','nsv2','nsv7','nsv3','nsv8'],
   facts:[['Type','Vinterbonet fritidshus'],['Bygget','1950'],['Bolig','86 m²'],['Rum','3 rum, 1–2 soverum'],['Grund','1.444 m²']],
@@ -125,8 +120,7 @@ const H={
 };
 const PLAN=[
  {d:1,title:'Tirsdag 29. december',color:'var(--d1)',steps:[['9.15','Vangede','Afgang · færgen Helsingør–Helsingborg eller broen'],['drive',0],['11.45','yllevad'],['drive',1],['13.30','egernahult','kør senest 14.05'],['drive',2],['15.00','asljunga','måske 15.15: spurgt'],['drive',3],['16.00','Airbnb-loftet ved Örkelljunga','Booket 29.12.–1.1.']]},
- {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.45','Airbnb-loftet','Afgang'],['drive',0],['11.00','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['drive',2],['16.00','Airbnb-loftet']]},
- {d:3,title:'Lørdag 2. januar (måske)',color:'var(--d3)',steps:[['<small>Måske</small>','hishult','hvis Joel kan; kræver en nat mere 1.–2.1.']]}
+ {d:2,title:'Onsdag 30. december',color:'var(--d2)',steps:[['9.45','Airbnb-loftet','Afgang'],['drive',0],['11.00','svenstorp'],['drive',1],['12.45','killerod','efter frokost'],['drive',2],['16.00','Airbnb-loftet']]}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=d=>d===1?'#2b5873':d===2?'#a3322a':'#4f7a3a';
