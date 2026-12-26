@@ -170,7 +170,11 @@
 						<Editable inline format="plain" value={card.title ?? ''} placeholder="Titel" onsave={(title) => write({ title })} />
 					{/snippet}
 					{#snippet ledeContent()}
-						<Editable format="plain" value={card.summary ?? ''} placeholder="Kernen på 1–2 linjer" onsave={(summary) => write({ summary })} />
+						{#if card.beskrivelse}
+							{card.summary} <a href="https://simon-pa.web.app/projekter#{id}" target="_blank" rel="noopener">Projektbeskrivelsen</a>
+						{:else}
+							<Editable format="plain" value={card.summary ?? ''} placeholder="Kernen på 1–2 linjer" onsave={(summary) => write({ summary })} />
+						{/if}
 					{/snippet}
 				</PageHeader>
 			</div>

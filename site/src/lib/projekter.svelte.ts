@@ -26,6 +26,8 @@ export type Project = {
 	/** Markdown: people, links, documents. */
 	links?: string;
 	sections?: Section[];
+	/** The standard description, written and edited in Personal Assistant (scripts/projekter.mjs). `summary` follows its purpose. */
+	beskrivelse?: { udkast?: number };
 	images?: CardImage[];
 	createdAt?: { seconds?: number };
 	updatedAt?: { seconds?: number };
